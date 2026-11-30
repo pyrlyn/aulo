@@ -14,7 +14,7 @@ conan = "2.33.0" # the version pyrlyn-kit's and aulo-grpc's conan.lock were made
 cmake = "3.31.12" # the version pyrlyn-kit's mingwX64 Conan profile declares
 ninja = "1.13.2"
 # Workflow lint (hk.pkl); CI lints through the pipeline workflow.
-"github:jdx/jactionlint" = "2.0.2" # the pre-push hook and local `mise x -- jactionlint`
+"github:jdx/jactionlint" = "2.6.0" # the pre-push hook and local `mise x -- jactionlint`
 hk = "2.5.0" # runs jactionlint as a pre-push hook (hk.pkl); `mise x -- hk install --mise`
 shellcheck = "0.11.0" # used by jactionlint for run: scripts; CI uses the runner image's copy
 node = "26.12.1" # Active LTS; runtime for the npm: tools below
