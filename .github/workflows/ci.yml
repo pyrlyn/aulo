@@ -26,9 +26,6 @@ env:
   SHARED_SETTINGS_DIR: ${{ github.workspace }}/packages/shared-settings
 
 jobs:
-  # A pull request's commit subjects follow the workspace rule: `<task id>: <title>` (T12.22: …)
-  # when the commit belongs to a task, a Conventional Commit otherwise. Pushes to main skip this:
-  # every commit there arrived through a pull request that passed it.
   commits:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
@@ -65,42 +62,17 @@ jobs:
           done
           exit $bad
 
-  # Which runner the macOS job uses: pyrlyn/ci's macos-runner action reads the MACOS_RUNNER
   # variable (unset or `hosted` = the hosted label, `xcode-27-local` = the dedicated Mac).
-  macos-runner:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      value: ${{ steps.r.outputs.value }}
-    steps:
-      - id: r
-        uses: pyrlyn/ci/.github/actions/macos-runner@main
-        with:
-          runner: ${{ vars.MACOS_RUNNER }}
-          value: '["macos-15"]'
-
-  # `docs-only` is "true" when every changed file is documentation (.github/infra.yml); it fails
-  # open, so a failed `config` runs everything.
-  config:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      docs-only: ${{ steps.config.outputs.docs-only }}
-    steps:
-      - id: config
-        uses: pyrlyn/ci/.github/actions/config@main
 
   build:
     name: ${{ matrix.os }} (${{ matrix.target }})
-    needs: [config, macos-runner]
     # Draft PRs skip. A docs-only change still runs the job with every step a no-op, so the
     # required `<os> (<target>)` checks report instead of waiting.
     if: >-
       !cancelled()
       && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     # Fork PRs keep the hosted macOS label; MACOS_CI_DISABLED moves the macOS job to Ubuntu as a no-op.
-    runs-on: ${{ vars.MACOS_CI_DISABLED == 'true' && startsWith(matrix.os, 'macos') && 'ubuntu-24.04' || startsWith(matrix.os, 'macos') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(needs.macos-runner.outputs.value)[0] || matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -122,7 +94,7 @@ jobs:
       run:
         shell: bash
     env:
-      RUN: ${{ needs.config.outputs.docs-only != 'true' && !(vars.MACOS_CI_DISABLED == 'true' && startsWith(matrix.os, 'macos')) }}
+      RUN: ${{ !(vars.MACOS_CI_DISABLED == 'true' && startsWith(matrix.os, 'macos')) }}
       SKIP_TESTS: ${{ vars.SKIP_CI_TESTS == 'true' }}
     steps:
       - if: env.RUN == 'true'
@@ -245,16 +217,17 @@ jobs:
           if-no-files-found: error
 
   # Runs what the Linux x86_64 job cross-linked for linuxArm64: the tests and both executables.
+
   linux-arm64:
     name: ubuntu-24.04-arm (linuxArm64)
-    needs: [config, build]
+    needs: build
     if: >-
       !cancelled()
       && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     env:
-      RUN: ${{ needs.config.outputs.docs-only != 'true' }}
+      RUN: 'true'
       SKIP_TESTS: ${{ vars.SKIP_CI_TESTS == 'true' }}
     steps:
       - if: env.RUN == 'true'
