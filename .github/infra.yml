@@ -1,0 +1,22 @@
+# Configuration for pyrlyn-archive/ci-old's ci.yml, called from pipeline.yml (docs/config.md in
+# pyrlyn-archive/ci-old). The Kotlin/Native Gradle build lives in ci.yml; this file turns on
+# the scans.
+version: 1
+
+codeql:
+  # Python covers scripts/; Actions covers the workflows. Kotlin/Native is not extracted
+  # by CodeQL's java-kotlin mode (that extractor traces a JVM compilation).
+  languages: [actions, python]
+
+# Snyk is switched off (flag), as in the other pyrlyn repositories: the snyk job is skipped and
+# the gate counts it as passed. `enabled: true` turns it back on.
+snyk:
+  enabled: false
+
+# No .NET project here: the dotnet job would only pass as a no-op.
+dotnet:
+  enabled: false
+
+# License files against pyrlyn-archive/ci-old's canonical ones (replaces license-check.yml).
+license:
+  enabled: true

@@ -62,8 +62,6 @@ jobs:
           done
           exit $bad
 
-  # variable (unset or `hosted` = the hosted label, `xcode-27-local` = the dedicated Mac).
-
   build:
     name: ${{ matrix.os }} (${{ matrix.target }})
     # Draft PRs skip. A docs-only change still runs the job with every step a no-op, so the
@@ -217,7 +215,6 @@ jobs:
           if-no-files-found: error
 
   # Runs what the Linux x86_64 job cross-linked for linuxArm64: the tests and both executables.
-
   linux-arm64:
     name: ubuntu-24.04-arm (linuxArm64)
     needs: build
