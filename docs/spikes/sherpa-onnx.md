@@ -1,3 +1,10 @@
+---
+title: "Spike T0.5: sherpa-onnx from Kotlin/Native"
+tags:
+  - aulo
+  - research
+---
+
 # Spike T0.5: sherpa-onnx from Kotlin/Native
 
 Verdict: **GO** for sherpa-onnx 2.0.3 as the default local backend for speech-to-text (Parakeet TDT v3),

@@ -14,3 +14,7 @@ local.properties
 # Local model weights and caches (never committed)
 *.gguf
 /models/
+
+# Obsidian (the vault settings in .obsidian/app.json are tracked)
+.obsidian/workspace*.json
+.obsidian/cache
