@@ -9,6 +9,7 @@ import aulo.secrets.OwnerOnlyException
 import aulo.secrets.ensureOwnerOnlyDir
 import aulo.secrets.restrictToOwner
 import aulo.server.generated.grpcHandlers
+import kotlinx.coroutines.CancellationException
 import kotlin.time.Duration
 
 /**
@@ -54,12 +55,33 @@ class AuloServer(
         require((listeners.remote == null) == (remoteTls == null)) { "a TCP listener needs TLS, and only it takes TLS" }
         val socket = listeners.local.path
         ownerOnly { ensureOwnerOnlyDir(socket.substring(0, maxOf(socket.lastIndexOf('/'), socket.lastIndexOf('\\')))) }
-        val bound = bind(listeners.local)
+        val bound = open(listeners.local, null)
         // The directory is the guard; 0600 keeps the socket closed even if it is loosened later.
         ownerOnly { restrictToOwner(socket) }
         val remote = listeners.remote ?: return listOf(bound)
-        return listOf(bound, bind(remote.endpoint, remoteTls))
+        val tcp =
+            try {
+                open(remote.endpoint, remoteTls)
+            } catch (e: ListenerConfigException) {
+                // Nothing stays open after a failed start, and the socket file goes with its listener.
+                server.shutdown(Duration.ZERO)
+                throw e
+            }
+        return listOf(bound, tcp)
     }
+
+    /** A bind the system refuses (a port in use, an address this machine does not have) is the config's problem. */
+    private suspend fun open(
+        endpoint: Endpoint,
+        tls: TlsServer?,
+    ): Endpoint =
+        try {
+            server.bind(endpoint, tls)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw ListenerConfigException("cannot listen on ${endpoint.display()}: ${e.message ?: e::class.simpleName}")
+        }
 
     private inline fun ownerOnly(block: () -> Unit) {
         try {

@@ -140,7 +140,7 @@ private suspend fun clearStaleSocket(socket: Endpoint.Unix) {
     }
 }
 
-private fun Endpoint.display(): String =
+internal fun Endpoint.display(): String =
     when (this) {
         is Endpoint.Unix -> "unix:$path"
         is Endpoint.Tcp -> if (':' in host) "[$host]:$port" else "$host:$port"

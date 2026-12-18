@@ -197,6 +197,26 @@ class DaemonTest {
         }
 
     @Test
+    fun a_tcp_port_that_is_taken_is_a_listener_error_and_leaves_no_socket() =
+        transport {
+            TempDir.create("aulo-daemon").use { tmp ->
+                val home = tmp.path.toString()
+                val taken = GrpcServer(emptyMap())
+                val port = (taken.bind(Endpoint.Tcp("127.0.0.1", 0)) as Endpoint.Tcp).port
+                try {
+                    val config = Config(daemon = DaemonConfig(listen = "127.0.0.1:$port"))
+                    val secrets = FileSecretStore(Path(home, "secrets").toString())
+                    val e = assertFailsWith<ListenerConfigException> { runDaemon(home, config, secrets, {}, {}) }
+                    assertTrue(e.message!!.startsWith("cannot listen on 127.0.0.1:$port: "), e.message)
+                    val socket = Listeners.from(DaemonConfig(), home).local
+                    assertFalse(SystemFileSystem.exists(Path(socket.path)), "the local socket is closed and removed again")
+                } finally {
+                    taken.shutdown(Duration.ZERO)
+                }
+            }
+        }
+
+    @Test
     fun a_stale_pidfile_is_named_and_a_corrupt_one_is_not() =
         TempDir.create("aulo-daemon").use { tmp ->
             val home = tmp.path.toString()
