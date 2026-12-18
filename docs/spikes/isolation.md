@@ -1,3 +1,10 @@
+---
+title: "Spike T9.20: a separate OS user for GUI work"
+tags:
+  - aulo
+  - research
+---
+
 # Spike T9.20: a separate OS user for GUI work
 
 Question: can aulo run GUI work in a session the logged-in user cannot see or touch, the way Grok Bot and Muse use a VM and the way a Windows agent workspace uses another OS account?
