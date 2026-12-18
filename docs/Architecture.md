@@ -57,7 +57,9 @@ SQLite, the gRPC stack, sherpa-onnx and a WASM runtime each have one owner modul
 
 1. The run directory `<home>/run` is created owner-only.
 2. An exclusive `FileLock` on `run/aulod.lock` makes sure one aulod runs per home; a second
-   one fails and reports the pid from `run/aulod.pid`.
+   one fails and reports the pid from `run/aulod.pid`. Under the lock, a socket left at
+   `run/aulod.sock` by an aulod that died is removed when nothing answers on it; a file of
+   another kind there, or a socket something else listens on, stops the start instead.
 3. The store (`aulo.db`) is opened and `ensureFirstToken` creates the first API token if
    there is none, keeping only its SHA-256 hash in the store and the value in the secret
    store.

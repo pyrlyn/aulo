@@ -11,18 +11,23 @@ import aulo.grpc.GrpcServer
 import aulo.grpc.Tls
 import aulo.grpc.TlsClient
 import aulo.secrets.FileSecretStore
+import aulo.secrets.ensureOwnerOnlyDir
 import aulo.v1.CreateChatRequest
 import aulo.v1.CreateChatResponse
 import aulo.v1.ModelRef
 import fs.FileLock
 import fs.TempDir
 import fs.WriteOptions
+import fs.readText
+import fs.removeFile
+import fs.rename
 import io.grpc.health.v1.HealthCheckResponse.ServingStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import platform.posix.getpid
+import kotlin.experimental.ExperimentalNativeApi
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -33,6 +38,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+
+@OptIn(ExperimentalNativeApi::class)
+private val posix = Platform.osFamily != OsFamily.WINDOWS
 
 class DaemonTest {
     @Test
@@ -114,6 +122,77 @@ class DaemonTest {
                 }
                 stop.complete(Unit)
                 daemon.join()
+            }
+        }
+
+    @Test
+    fun a_socket_left_by_an_aulod_that_died_does_not_stop_the_next_one() =
+        transport {
+            TempDir.create("aulo-daemon").use { tmp ->
+                val home = tmp.path.toString()
+                // Windows shows a socket as a plain file, which is never removed.
+                if (!posix) return@transport
+                val socket = Listeners.from(DaemonConfig(), home).local
+                val path = Path(socket.path)
+                // What a killed aulod leaves: its socket, with nothing accepting on it. A shutdown
+                // removes the socket, so it is moved out of the way and put back.
+                ensureOwnerOnlyDir(RunFiles.dir(home).toString())
+                val died = GrpcServer(emptyMap())
+                died.bind(socket)
+                val aside = Path(RunFiles.dir(home), "aside")
+                rename(path, aside)
+                died.shutdown(Duration.ZERO)
+                rename(aside, path)
+
+                val secrets = FileSecretStore(Path(home, "secrets").toString())
+                val listening = CompletableDeferred<Unit>()
+                val stop = CompletableDeferred<Unit>()
+                val log = { line: String -> if (line.startsWith("aulod listening")) listening.complete(Unit) }
+                val daemon = launch { runDaemon(home, Config(), secrets, log, { stop.await() }, grace = 1.seconds) }
+                listening.await()
+
+                val client = GrpcClient.connect(socket)
+                try {
+                    assertEquals(ServingStatus.SERVING, client.check(""))
+                } finally {
+                    client.close()
+                }
+                stop.complete(Unit)
+                daemon.join()
+            }
+        }
+
+    @Test
+    fun a_live_socket_and_a_file_at_the_socket_path_are_left_alone() =
+        transport {
+            TempDir.create("aulo-daemon").use { tmp ->
+                val home = tmp.path.toString()
+                val socket = Listeners.from(DaemonConfig(), home).local
+                val path = Path(socket.path)
+                val secrets = FileSecretStore(Path(home, "secrets").toString())
+                ensureOwnerOnlyDir(RunFiles.dir(home).toString())
+
+                WriteOptions().write(path, "not a socket".encodeToByteArray())
+                val file = assertFailsWith<ListenerConfigException> { runDaemon(home, Config(), secrets, {}, {}) }
+                assertEquals("${socket.path} is in the way of aulod's socket; remove it", file.message)
+                assertEquals("not a socket", readText(path))
+                removeFile(path)
+
+                val other = AuloServer(emptyMap())
+                other.bind(socket)
+                try {
+                    val live = assertFailsWith<ListenerConfigException> { runDaemon(home, Config(), secrets, {}, {}) }
+                    // Windows cannot tell the socket from a file, so it only says that it is in the way.
+                    if (posix) assertEquals("something else is listening on ${socket.path}", live.message)
+                    val client = GrpcClient.connect(socket)
+                    try {
+                        assertEquals(ServingStatus.SERVING, client.check(""), "the listener that was there still answers")
+                    } finally {
+                        client.close()
+                    }
+                } finally {
+                    other.shutdown(Duration.ZERO)
+                }
             }
         }
 
