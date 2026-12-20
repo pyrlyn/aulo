@@ -20,6 +20,16 @@ ninja = "1.13.2"
 "github:jdx/jactionlint" = "2.6.0" # the pre-push hook and local `mise x -- jactionlint`
 hk = "2.5.0" # runs jactionlint as a pre-push hook (hk.pkl); `mise x -- hk install --mise`
 shellcheck = "0.11.0" # used by jactionlint for run: scripts; CI uses the runner image's copy
+cue = "0.18.0" # generates .github/workflows/pipeline.yml from ci/cue (`mise run ci:gen`)
 node = "26.12.1" # Active LTS; runtime for the npm: tools below
 "npm:agent-browser" = "0.39.2" # browser automation CLI for agents: Run and verify the browser tasks aulo performs.
 "npm:agent-device" = "0.21.46" # device/app automation CLI for agents (Callstack): Launch and drive the aulo desktop app.
+
+# CI workflow (ci/cue). .github/workflows/pipeline.yml is generated; never edit it.
+[tasks."ci:gen"]
+description = "Vet ci/cue and regenerate .github/workflows/pipeline.yml"
+run = "bash scripts/ci/cue-ci.sh gen"
+
+[tasks."ci:check"]
+description = "Vet ci/cue, regenerate the workflow and fail when it differs from the committed file"
+run = "bash scripts/ci/cue-ci.sh check"
