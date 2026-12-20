@@ -14,3 +14,6 @@ local.properties
 # Local model weights and caches (never committed)
 *.gguf
 /models/
+
+# Checkout of pyrlyn/ci that scripts/ci/cue-ci.sh fetches.
+/ci/cue/.deps/
