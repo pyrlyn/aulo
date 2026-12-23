@@ -3,4 +3,4 @@
 min_version = "2026.11.14"
 
 [tools]
-"aqua:yonaskolb/XcodeGen" = "2.49.0"
+"aqua:yonaskolb/XcodeGen" = "2.49.1"
