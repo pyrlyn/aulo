@@ -12,6 +12,7 @@ import (
 // Action pins that the shared github.com/pyrlyn/ci module (package steps) does not carry yet.
 // The same versions pyrlyn-archive/ci-old ran here before.
 _pins: {
+	sonar:         {repo: "SonarSource/sonarqube-scan-action", sha: "df8fcbf68e4d0aa897a60b23717c13dec6bfe079", tag: "v9.0.0"}
 	codeqlInit:    {repo: "github/codeql-action/init", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
 	codeqlAnalyze: {repo: "github/codeql-action/analyze", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
 	uploadSarif:   {repo: "github/codeql-action/upload-sarif", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
@@ -29,9 +30,9 @@ workflows: pipeline: githubactions.#Workflow & {
 		push: branches: ["main"]
 		pull_request: {
 			branches: ["main"]
-			types: ["opened", "synchronize", "reopened", "ready_for_review"]
+			types:    ["opened", "synchronize", "reopened", "ready_for_review"]
 		}
-		schedule: [{cron: "17 4 * * 1"}]
+		schedule:          [{cron: "17 4 * * 1"}]
 		workflow_dispatch: {}
 	}
 	concurrency: {
@@ -59,6 +60,16 @@ workflows: pipeline: githubactions.#Workflow & {
 			]
 		}
 
+		sonar: {
+			if:                "${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]') }}"
+			needs:             ["cue"]
+			"runs-on":         "ubuntu-latest"
+			"timeout-minutes": 15
+			steps: [
+				{uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", with: {"persist-credentials": false, "fetch-depth": 0}},
+				{uses: _uses.sonar, env: SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"},
+			]
+		}
 		// The workflow lint the pre-push hook (hk.pkl) runs, with .github/jactionlint.yaml.
 		actionlint: {
 			name:              "actionlint"
@@ -156,8 +167,8 @@ workflows: pipeline: githubactions.#Workflow & {
 			name:              "pipeline / gate"
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 5
-			needs: ["cue", "actionlint", "codeql", "semgrep"]
-			if:    "always() && (\(_notDraft))"
+			needs:             ["cue", "actionlint", "codeql", "semgrep"]
+			if:                "always() && (\(_notDraft))"
 			steps: [{
 				name: "Required jobs passed"
 				env: {
