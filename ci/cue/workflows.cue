@@ -15,6 +15,7 @@ _pins: {
 	codeqlInit:    {repo: "github/codeql-action/init", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
 	codeqlAnalyze: {repo: "github/codeql-action/analyze", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
 	uploadSarif:   {repo: "github/codeql-action/upload-sarif", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
+	miseAction:    {repo: "jdx/mise-action", sha: "409a78585f16b1cb5a75497118d8054c35839b01", tag: "v5.6.2"}
 }
 _uses: {for k, p in _pins {(k): "\(p.repo)@\(p.sha)"}}
 
@@ -49,7 +50,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			"timeout-minutes": 10
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: install_args: "cue python"},
+				{uses: _uses.miseAction, with: {version: "2026.11.14", install_args: "cue python"}},
 				{
 					name: "Vet ci/cue and check the generated workflow"
 					// Only cue and python are installed; the task must not pull the rest of mise.toml.
@@ -67,7 +68,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			"timeout-minutes": 10
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: install_args: "github:jdx/jactionlint shellcheck"},
+				{uses: _uses.miseAction, with: {version: "2026.11.14", install_args: "github:jdx/jactionlint shellcheck"}},
 				{run: "jactionlint --color"},
 			]
 		}
