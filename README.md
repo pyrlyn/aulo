@@ -34,6 +34,10 @@ mise install               # JDK 21 and the lint tools from mise.toml
 ./gradlew assemble         # aulo and aulod executables in aulo/build/bin/
 ```
 
+CI runs the linters and scans, then the Linux build and tests, then macOS and Windows. It starts by
+itself only when a pull request is opened or marked ready for review; comment `/ci` or `run ci` on
+the pull request to run it again for the last commit.
+
 `just api-docs` regenerates [docs/api](docs/api/aulo.v1.md) from `proto/`.
 
 ## License
