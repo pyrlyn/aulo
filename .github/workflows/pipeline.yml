@@ -219,7 +219,6 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       targets: '[{"os":"ubuntu-24.04","target":"linuxX64","task":"LinuxX64","ext":"kexe"}]'
-      packages-ref: cc286918bf40a71aa09dd5cfcf6497fc173d36de
   desktop:
     name: desktop
     needs:
@@ -227,7 +226,6 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       targets: '[{"os":"macos-15","target":"macosArm64","task":"MacosArm64","ext":"kexe"},{"os":"windows-2025","target":"mingwX64","task":"MingwX64","ext":"exe"}]'
-      packages-ref: cc286918bf40a71aa09dd5cfcf6497fc173d36de
   required:
     name: pipeline / gate
     runs-on: ubuntu-latest

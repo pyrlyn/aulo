@@ -11,10 +11,6 @@ on:
         description: Targets to build, a JSON list of objects with os, target, task and ext
         type: string
         required: true
-      packages-ref:
-        description: Commit of pyrlyn/packages to build with
-        type: string
-        required: true
 
 permissions:
   contents: read
@@ -51,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pyrlyn/packages
-          ref: ${{ inputs.packages-ref }}
+          ref: cc286918bf40a71aa09dd5cfcf6497fc173d36de
           path: packages
           persist-credentials: false
 

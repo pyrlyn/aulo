@@ -30,7 +30,7 @@ _uses: {for k, p in _pins {(k): "\(p.repo)@\(p.sha)"}}
 _semgrepImage: "semgrep/semgrep@sha256:acaac22ffc7b7cc5926de0751b223bce0b2491c33d18422fa72f632c78d81198"
 
 // The commit of pyrlyn/packages (pyrlyn-kit and the shared build settings) that CI builds with. Bump
-// it when aulo needs newer shared code.
+// it when aulo needs newer shared code, here and in the hand-written ci.yml.
 _packagesRef: "cc286918bf40a71aa09dd5cfcf6497fc173d36de"
 
 // The targets of ci.yml, by stage. linuxArm64 is cross-linked by the Linux x86_64 job.
@@ -282,8 +282,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			if:    "github.event_name != 'schedule'"
 			uses:  "./.github/workflows/ci.yml"
 			with: {
-				targets:        json.Marshal(_linuxTargets)
-				"packages-ref": _packagesRef
+				targets: json.Marshal(_linuxTargets)
 			}
 		}
 
@@ -292,8 +291,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			needs: ["linux"]
 			uses:  "./.github/workflows/ci.yml"
 			with: {
-				targets:        json.Marshal(_desktopTargets)
-				"packages-ref": _packagesRef
+				targets: json.Marshal(_desktopTargets)
 			}
 		}
 
