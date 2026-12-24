@@ -49,7 +49,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			"timeout-minutes": 10
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: install_args: "cue python"},
+				shared.#MiseInstall & {with: {install_args: "cue python", version: "2026.12.10"}},
 				{
 					name: "Vet ci/cue and check the generated workflow"
 					// Only cue and python are installed; the task must not pull the rest of mise.toml.
@@ -67,7 +67,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			"timeout-minutes": 10
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: install_args: "github:jdx/jactionlint shellcheck"},
+				shared.#MiseInstall & {with: {install_args: "github:jdx/jactionlint shellcheck", version: "2026.12.10"}},
 				{run: "jactionlint --color"},
 			]
 		}
