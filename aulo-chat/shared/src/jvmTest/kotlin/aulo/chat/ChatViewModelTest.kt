@@ -186,6 +186,27 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `sending only images or voice notes keeps them staged and sends nothing`() = test {
+        remote.seedChat("c", "Chat")
+        val vm = viewModel()
+        vm.attach(AttachmentKind.Image)
+        vm.attach(AttachmentKind.Voice)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.canSend, "staged attachments enable Send")
+        vm.send()
+        advanceUntilIdle()
+
+        assertTrue(remote.submissions.isEmpty(), "images and voice notes cannot travel yet")
+        assertEquals(
+            2,
+            vm.state.value.attachments.size,
+            "the staged attachments are kept, not lost",
+        )
+        assertEquals(NoticeLevel.Warning, vm.state.value.notice?.level)
+        assertTrue(vm.state.value.messages.isEmpty())
+    }
+
+    @Test
     fun `an oversized message is refused before it leaves the device`() = test {
         remote.seedChat("c", "Chat")
         val vm = viewModel()

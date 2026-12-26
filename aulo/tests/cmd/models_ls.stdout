@@ -1,2 +1,3 @@
-ID                         KIND  SIZE      STATE    LICENSE
-parakeet-tdt-0.6b-v3-int8  stt   670.5 MB  missing  CC-BY-4.0
+ID                           KIND  SIZE      STATE    LICENSE
+parakeet-tdt-0.6b-v3-int8    stt   670.5 MB  missing  CC-BY-4.0
+moonshine-base-en-quantized  stt   141.3 MB  missing  MIT

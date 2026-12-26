@@ -3,6 +3,13 @@ package aulo.chat.domain
 /** The limit `aulo.v1.UserTurn.text` sets; the server rejects longer text rather than cutting it. */
 const val MAX_TURN_BYTES = 64 * 1024
 
+/**
+ * The message has no text to send: only images or voice notes are staged, and they cannot
+ * travel yet.
+ */
+class NothingToSendException :
+    Exception("Images and voice notes are not sent yet. Add some text or a text file.")
+
 class MessageTooLongException(val bytes: Int) :
     Exception("The message is ${bytes / 1024} KiB; the limit is ${MAX_TURN_BYTES / 1024} KiB.")
 
@@ -17,7 +24,7 @@ data class SendResult(val notSent: List<Attachment>)
 class SendMessage {
     suspend operator fun invoke(session: ChatSession, input: String, attachments: List<Attachment>): SendResult {
         val text = compose(input, attachments)
-        require(text.isNotBlank()) { "nothing to send" }
+        if (text.isBlank()) throw NothingToSendException()
         val bytes = text.encodeToByteArray().size
         if (bytes > MAX_TURN_BYTES) throw MessageTooLongException(bytes)
         session.send(text, attachments.map { it.copy(content = null) })
