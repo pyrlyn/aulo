@@ -19,9 +19,11 @@ pins the rest:
 | Conan, CMake, Ninja | build and fetch the C libraries |
 | Python, uv | `scripts/sync-issues.py` |
 | jactionlint, hk, shellcheck | workflow lint and the pre-push hook |
+| CUE | generates `pipeline.yml` from [ci/cue](../ci/cue/) |
 | Node, agent-browser, agent-device | browser and device automation CLIs |
 
-Exact versions of every tool and library are recorded in [toolchain.md](../toolchain.md).
+`mise.toml` holds the exact versions; [toolchain.md](../toolchain.md) says why each tool and
+library is here.
 
 ```bash
 mise install               # JDK 21 and the lint tools
@@ -50,6 +52,13 @@ Workflow lint:
 mise x -- jactionlint                    # lint workflows, composite actions, dependabot.yml
 mise x -- jactionlint --baseline-write   # refresh the baseline after fixing findings
 mise x -- hk install --mise              # install the pre-push hook once per clone
+```
+
+Generated workflow (`.github/workflows/pipeline.yml`; change `ci/cue/`, never the YAML):
+
+```bash
+mise run ci:gen      # vet ci/cue and regenerate pipeline.yml
+mise run ci:check    # fail when the committed file differs from the source
 ```
 
 Protos, from the `proto/` directory:
@@ -92,16 +101,28 @@ Packages missing from Conan Center have recipes in `conan/recipes/<name>/`.
 
 ## CI
 
+Three workflows; draft pull requests skip all their jobs.
+
 [ci.yml](../.github/workflows/ci.yml):
 
 - checks commit subjects against the Conventional Commits pattern (a task id such as
   `T3.4:` is also accepted);
-- on macOS (`macosArm64`), Ubuntu (`linuxX64`) and Windows (`mingwX64`) runs
-  `./gradlew test ktlintCheck`, links the release `aulo` and `aulod` executables and the
-  test binaries of `aulo-grpc`, `aulo-server` and `aulo-secrets`, then smoke-tests the
-  executables with `--version` and `aulo config show --origin`;
+- on macOS (`macosArm64`), Ubuntu (`linuxX64`) and Windows (`mingwX64`) links the release
+  `aulo` and `aulod` executables and the test binaries of `aulo-grpc`, `aulo-server` and
+  `aulo-secrets`, runs `./gradlew test ktlintCheck`, then smoke-tests the executables with
+  `--version` and `aulo config show --origin`;
 - cross-links `linuxArm64` on the Linux job and runs those binaries on an ARM runner.
 
-Draft pull requests skip the build jobs.
+> [!warning] CI may not run the tests
+> While the repository variable `SKIP_CI_TESTS` is `true`, CI leaves out `test` and
+> `ktlintCheck` and only links and smoke-tests; the job then shows a `SKIP_CI_TESTS` notice.
+> Run `./gradlew test ktlintCheck` locally before merging. `MACOS_CI_DISABLED` turns the
+> macOS job into a no-op in the same way.
+
+[pipeline.yml](../.github/workflows/pipeline.yml) is generated from [ci/cue](../ci/cue/) and
+the shared `github.com/pyrlyn/ci` module: it checks that the generated file is up to date,
+lints the workflows and runs the CodeQL and Semgrep scans, also once a week. Its
+`pipeline / gate` job fails when any of them did not pass.
+
 [proto.yml](../.github/workflows/proto.yml) runs buf on proto changes and fails when
 `docs/api` is not up to date with `buf generate proto`.
