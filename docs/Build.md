@@ -19,7 +19,7 @@ pins the rest:
 | Conan, CMake, Ninja | build and fetch the C libraries |
 | Python, uv | `scripts/sync-issues.py` |
 | jactionlint, hk, shellcheck | workflow lint and the pre-push hook |
-| CUE | generates `pipeline.yml` from [ci/cue](../ci/cue/) |
+| CUE | generates the workflows from [ci/cue](../ci/cue/) |
 | Node, agent-browser, agent-device | browser and device automation CLIs |
 
 `mise.toml` holds the exact versions; [toolchain.md](../toolchain.md) says why each tool and
@@ -54,11 +54,11 @@ mise x -- jactionlint --baseline-write   # refresh the baseline after fixing fin
 mise x -- hk install --mise              # install the pre-push hook once per clone
 ```
 
-Generated workflow (`.github/workflows/pipeline.yml`; change `ci/cue/`, never the YAML):
+Generated workflows (`.github/workflows/*.yml`; change `ci/cue/`, never the YAML):
 
 ```bash
-mise run ci:gen      # vet ci/cue and regenerate pipeline.yml
-mise run ci:check    # fail when the committed file differs from the source
+mise run ci:gen      # vet ci/cue and regenerate the workflows
+mise run ci:check    # fail when a committed file differs from the source
 ```
 
 Protos, from the `proto/` directory:
@@ -119,8 +119,8 @@ Three workflows; draft pull requests skip all their jobs.
 > Run `./gradlew test ktlintCheck` locally before merging. `MACOS_CI_DISABLED` turns the
 > macOS job into a no-op in the same way.
 
-[pipeline.yml](../.github/workflows/pipeline.yml) is generated from [ci/cue](../ci/cue/) and
-the shared `github.com/pyrlyn/ci` module: it checks that the generated file is up to date,
+The workflows are generated from [ci/cue](../ci/cue/) and the shared `github.com/pyrlyn/ci`
+module. [pipeline.yml](../.github/workflows/pipeline.yml) checks that the YAML is up to date,
 lints the workflows and runs the CodeQL and Semgrep scans, also once a week. Its
 `pipeline / gate` job fails when any of them did not pass.
 

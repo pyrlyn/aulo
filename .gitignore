@@ -19,5 +19,5 @@ local.properties
 .obsidian/workspace*.json
 .obsidian/cache
 
-# Checkout of pyrlyn/ci that scripts/ci/cue-ci.sh fetches.
+# Checkout of pyrlyn/ci that ci/cue/gen.sh fetches.
 /ci/cue/.deps/
