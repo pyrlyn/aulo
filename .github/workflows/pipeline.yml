@@ -11,21 +11,23 @@ name: pipeline
       - main
     types:
       - opened
-      - synchronize
       - reopened
       - ready_for_review
   schedule:
     - cron: 17 4 * * 1
   workflow_dispatch: {}
 concurrency:
-  group: pipeline-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pipeline-${{ github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   cue:
     name: cue
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,11 +40,16 @@ jobs:
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run ci:check
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   actionlint:
     name: actionlint
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +59,82 @@ jobs:
           version: "2026.12.10"
           install_args: github:jdx/jactionlint shellcheck
       - run: jactionlint --color
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+  commits:
+    name: commits
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Commit subjects
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |-
+          # An unresolvable base must be an error: rev-list would print nothing and the
+          # check would pass itself.
+          base="origin/$BASE_REF"
+          git rev-parse -q --verify "$base^{commit}" > /dev/null \
+            || { echo "base branch $base not found" >&2; exit 1; }
+          # Merge commits are skipped (git writes their subjects), and so are reverts, which
+          # git writes in its own format. Every offender is listed before the step fails.
+          pattern='^(T[0-9]+(\.[0-9]+)*|(feat|fix|docs|ci|test|chore|style|refactor|perf|build)(\([a-z0-9._/-]+\))?!?): .+'
+          bad=0
+          for sha in $(git rev-list --no-merges --reverse "$base..HEAD"); do
+            subject=$(git log -1 --format=%s "$sha")
+            case "$subject" in
+              "Revert "*) continue ;;
+            esac
+            if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+              echo "neither '<task id>: <title>' nor a Conventional Commit: $sha $subject" >&2
+              bad=1
+            fi
+          done
+          exit $bad
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+  ktlint:
+    name: ktlint
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write
+    env:
+      KOTLIN_KIT_DIR: ${{ github.workspace }}/packages/pyrlyn-kit
+      SHARED_SETTINGS_DIR: ${{ github.workspace }}/packages/shared-settings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: pyrlyn/packages
+          ref: cc286918bf40a71aa09dd5cfcf6497fc173d36de
+          path: packages
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: "2026.11.14"
+          install_args: java python uv conan cmake ninja
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Restore the Kotlin/Native toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
+      - run: ./gradlew ktlintCheck --console=plain
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   codeql:
     name: codeql / ${{ matrix.language }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -59,10 +142,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: read
+      actions: write
       security-events: write
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         language:
           - actions
@@ -79,6 +162,8 @@ jobs:
       - uses: github/codeql-action/analyze@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
         with:
           category: /language:${{ matrix.language }}
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   semgrep:
     name: semgrep
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -86,7 +171,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: read
+      actions: write
       security-events: write
     container:
       image: semgrep/semgrep@sha256:acaac22ffc7b7cc5926de0751b223bce0b2491c33d18422fa72f632c78d81198
@@ -119,6 +204,28 @@ jobs:
         with:
           sarif_file: semgrep.sarif
           category: semgrep
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+  linux:
+    name: linux
+    needs:
+      - cue
+      - actionlint
+      - commits
+      - ktlint
+      - codeql
+      - semgrep
+    if: github.event_name != 'schedule'
+    uses: ./.github/workflows/ci.yml
+    with:
+      targets: '[{"os":"ubuntu-24.04","target":"linuxX64","task":"LinuxX64","ext":"kexe"}]'
+  desktop:
+    name: desktop
+    needs:
+      - linux
+    uses: ./.github/workflows/ci.yml
+    with:
+      targets: '[{"os":"macos-15","target":"macosArm64","task":"MacosArm64","ext":"kexe"},{"os":"windows-2025","target":"mingwX64","task":"MingwX64","ext":"exe"}]'
   required:
     name: pipeline / gate
     runs-on: ubuntu-latest
@@ -126,6 +233,8 @@ jobs:
     needs:
       - cue
       - actionlint
+      - commits
+      - ktlint
       - codeql
       - semgrep
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
@@ -137,5 +246,24 @@ jobs:
           for r in $RESULTS; do
             [ "$r" = success ] || { echo "::error::a required job ended with: $r"; exit 1; }
           done
+  manual-result:
+    name: manual result
+    needs:
+      - cue
+      - actionlint
+      - commits
+      - ktlint
+      - codeql
+      - semgrep
+      - linux
+      - desktop
+      - required
+    if: always() && github.event_name == 'workflow_dispatch'
+    permissions:
+      statuses: write
+    uses: pyrlyn/ci/.github/workflows/ci-report.yml@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+    with:
+      needs: ${{ toJSON(needs) }}
+      required: pipeline / gate=required
 permissions:
   contents: read
