@@ -18,3 +18,6 @@ local.properties
 # Obsidian (the vault settings in .obsidian/app.json are tracked)
 .obsidian/workspace*.json
 .obsidian/cache
+
+# Checkout of pyrlyn/ci that scripts/ci/cue-ci.sh fetches.
+/ci/cue/.deps/

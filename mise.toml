@@ -2,24 +2,34 @@
 # the Gradle wrapper and the Kotlin Gradle plugin; mise only provides the JDK that runs Gradle
 # and the repository lint tools.
 
-min_version = "2026.11.14"
+min_version = "2026.12.10"
 
 [tools]
 java = "temurin-21" # runs Gradle and the Kotlin/Native compiler
-python = "3.15.2" # runs scripts/sync-issues.py (stdlib only)
+python = "3.15.3" # runs scripts/sync-issues.py (stdlib only)
 just = "1.58.0" # justfile (Gradle test, lint and build wrappers, api-docs)
 # C libraries: Conan builds them with CMake and (on Windows) Ninja. SQLite for Windows (pyrlyn-kit's
 # db-native), nghttp2 for Linux and Windows (aulo-grpc; macOS takes Conan Center's binary). Every
 # `test` run links the Linux x86_64 and Windows test binaries whatever the host, so each CI runner
 # installs these. uv installs Conan into the Python above.
-uv = "0.13.12"
-conan = "2.34.0" # the version pyrlyn-kit's and aulo-grpc's conan.lock were made with
+uv = "0.13.15"
+conan = "2.35.0" # the version pyrlyn-kit's and aulo-grpc's conan.lock were made with
 cmake = "3.31.12" # the version pyrlyn-kit's mingwX64 Conan profile declares
 ninja = "1.13.2"
 # Workflow lint (hk.pkl); CI lints through the pipeline workflow.
 "github:jdx/jactionlint" = "2.6.0" # the pre-push hook and local `mise x -- jactionlint`
-hk = "2.5.0" # runs jactionlint as a pre-push hook (hk.pkl); `mise x -- hk install --mise`
+hk = "2.17.0" # runs jactionlint as a pre-push hook (hk.pkl); `mise x -- hk install --mise`
 shellcheck = "0.11.0" # used by jactionlint for run: scripts; CI uses the runner image's copy
+cue = "0.18.0" # generates .github/workflows/pipeline.yml from ci/cue (`mise run ci:gen`)
 node = "26.12.1" # Active LTS; runtime for the npm: tools below
 "npm:agent-browser" = "0.39.2" # browser automation CLI for agents: Run and verify the browser tasks aulo performs.
 "npm:agent-device" = "0.21.46" # device/app automation CLI for agents (Callstack): Launch and drive the aulo desktop app.
+
+# CI workflow (ci/cue). .github/workflows/pipeline.yml is generated; never edit it.
+[tasks."ci:gen"]
+description = "Vet ci/cue and regenerate .github/workflows/pipeline.yml"
+run = "bash scripts/ci/cue-ci.sh gen"
+
+[tasks."ci:check"]
+description = "Vet ci/cue, regenerate the workflow and fail when it differs from the committed file"
+run = "bash scripts/ci/cue-ci.sh check"
