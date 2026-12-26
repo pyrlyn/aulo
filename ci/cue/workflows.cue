@@ -179,7 +179,7 @@ workflows: pipeline: githubactions.#Workflow & {
 						"persist-credentials": false
 					}
 				},
-				shared.#MiseInstall & {with: install_args: "java python uv conan cmake ninja"},
+				shared.#MiseInstall & {with: {install_args: "java python uv conan cmake ninja", version: "2026.12.10"}},
 				{uses: _uses.setupGradle},
 				{
 					// Restore only: this job must not save a toolchain without what the build adds to it.
