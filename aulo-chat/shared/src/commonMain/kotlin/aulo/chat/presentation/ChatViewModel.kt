@@ -15,6 +15,7 @@ import aulo.chat.domain.MessageRole
 import aulo.chat.domain.MessageTooLongException
 import aulo.chat.domain.ModelId
 import aulo.chat.domain.ModelInfo
+import aulo.chat.domain.NothingToSendException
 import aulo.chat.domain.Notice
 import aulo.chat.domain.NoticeLevel
 import aulo.chat.domain.OfflineException
@@ -132,6 +133,8 @@ class ChatViewModel(
                 if (result.notSent.isNotEmpty()) {
                     tell(NoticeLevel.Info, "Images and voice notes are not sent yet; the text was.")
                 }
+            } catch (e: NothingToSendException) {
+                restore(current, NoticeLevel.Warning, e.message)
             } catch (e: MessageTooLongException) {
                 restore(current, NoticeLevel.Error, e.message)
             } catch (e: OfflineException) {
