@@ -49,6 +49,28 @@ class RedactTest {
     }
 
     @Test
+    fun aulodTokensAreMaskedInTheShapeAulodMakesThem() {
+        // aulo-server's BearerTokens: `aulo_` and 32 random bytes in unpadded base64url, 43 characters.
+        val tokens =
+            listOf(
+                "aulo_Zk3vQ9mT1xLr8YbN2cWd7HsJ4pGf6KuE0aXoViRtyUh",
+                "aulo_-_9Qm2Zx7Lk4Vb1Nc8Hd5Jf0Gs3Ar6Tp-Yw_EuIoRl-",
+            )
+        for ((index, token) in tokens.withIndex()) {
+            assertEquals(48, token.length, "case $index is not a token's length")
+            for (text in listOf("client sent $token and left", "got ($token)", token)) {
+                val out = Redact.scrubText(text)
+                assertFalse(token in out, "case $index leaked")
+                assertEquals(text.replace(token, REDACTED), out, "case $index")
+            }
+        }
+        // Names that only start like a token stay readable.
+        for (name in listOf("AULO_VOICE__STT__ENGINE", "aulo_tls_self_signed", "AULO_PROVIDERS__ENDPOINTS__LOCAL__BASE_URL")) {
+            assertEquals("see $name here", Redact.scrubText("see $name here"), name)
+        }
+    }
+
+    @Test
     fun secretNamedPairsLoseOnlyTheValue() {
         assertEquals(
             "connect host=db password=$REDACTED port=5432",

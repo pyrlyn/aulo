@@ -1,3 +1,10 @@
+---
+title: "aulo specification"
+tags:
+  - aulo
+  - spec
+---
+
 # aulo — specification
 
 Status: draft for creator review. Sources for every external fact are in `research.md` (checked 2026-10-07).

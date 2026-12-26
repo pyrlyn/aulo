@@ -19,7 +19,7 @@ been reset to the start: every task in [plan/](plan/README.md) is open again.
 - [Specification](spec.md)
 - [Research and sources](research.md)
 - [Plan](plan/README.md) · [Roadmap](roadmap.md)
-- [Documentation](docs/README.md): [gRPC API reference](docs/api/aulo.v1.md), [spike reports](docs/spikes/)
+- [Documentation](docs/README.md) ([vault home](docs/Home.md)): [gRPC API reference](docs/api/aulo.v1.md), [spike reports](docs/spikes/)
 - [aulo-chat](aulo-chat/README.md): the Compose Multiplatform chat client (Android, iOS, desktop) with a development server; it builds and runs today
 
 ## Build
@@ -33,6 +33,10 @@ mise install               # JDK 21 and the lint tools from mise.toml
 ./gradlew ktlintCheck      # style
 ./gradlew assemble         # aulo and aulod executables in aulo/build/bin/
 ```
+
+CI runs the linters and scans, then the Linux build and tests, then macOS and Windows. It starts by
+itself only when a pull request is opened or marked ready for review; comment `/ci` or `run ci` on
+the pull request to run it again for the last commit.
 
 `just api-docs` regenerates [docs/api](docs/api/aulo.v1.md) from `proto/`.
 

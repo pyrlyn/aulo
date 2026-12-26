@@ -1,3 +1,10 @@
+---
+title: "Threat model"
+tags:
+  - aulo
+  - reference
+---
+
 # Threat model
 
 This is the map required by spec §7 and T5.13. It names the trust boundaries around

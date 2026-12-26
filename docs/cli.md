@@ -1,4 +1,17 @@
+---
+title: "The aulo and aulod command lines"
+tags:
+  - aulo
+  - guide
+---
+
 # The `aulo` and `aulod` command lines
+
+> [!warning]
+> Parts of this page describe commands the current Kotlin/Native build does not have:
+> `aulo auth`, `aulo bench speech`, and `aulod` or `aulod --listen` without the `run`
+> subcommand. A TCP listener also does not need `tls_cert` and `tls_key`: without them `aulod`
+> serves a self-signed certificate. [[Usage]] lists the commands the code implements today.
 
 aulo is in early development, so the CLI covers configuration, provider keys and the speech
 benchmark; chats go through the desktop apps. The commands marked *run* below were executed on a

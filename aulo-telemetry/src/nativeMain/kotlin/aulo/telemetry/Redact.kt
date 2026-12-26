@@ -29,6 +29,10 @@ object Redact {
             """\bAKIA[0-9A-Z]{16}\b""",
             """\bAIza[0-9A-Za-z_-]{35}""",
             """\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}""",
+            // An aulod token as aulo-server's BearerTokens makes it: 32 random bytes in unpadded
+            // base64url, so exactly 43 characters. The exact length keeps `AULO_*` variable names
+            // readable. It goes before the hex shape, which could otherwise take only its start.
+            """\baulo_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])""",
             """\baulo_[0-9a-f]{16,}""",
         )
 

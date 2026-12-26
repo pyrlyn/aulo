@@ -1,20 +1,16 @@
-# Commit-subject lint and the Gradle Kotlin/Native build. Each target builds and tests on its own
-# runner (cinterop with native libraries cannot be cross-built in general); linuxArm64 is
-# cross-linked on Linux x86_64 and run on an arm64 runner. Job names `<os> (<target>)` are the
-# checks to require on main. The scans (CodeQL, Semgrep) live in pipeline.yml.
+# The Gradle Kotlin/Native build. Each target builds and tests on its own runner (cinterop with
+# native libraries cannot be cross-built in general); linuxArm64 is cross-linked on Linux x86_64 and
+# run on an arm64 runner. pipeline.yml calls this workflow twice, after its linters: first with the
+# Linux target, then with macOS and Windows. It has the triggers and says when CI runs.
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-  workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  workflow_call:
+    inputs:
+      targets:
+        description: Targets to build, a JSON list of objects with os, target, task and ext
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -26,68 +22,15 @@ env:
   SHARED_SETTINGS_DIR: ${{ github.workspace }}/packages/shared-settings
 
 jobs:
-  commits:
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # Full history: the check ranges from the pull request's base branch to HEAD.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Commit subjects
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          # An unresolvable base must be an error: rev-list would print nothing and the
-          # check would pass itself.
-          base="origin/$BASE_REF"
-          git rev-parse -q --verify "$base^{commit}" > /dev/null \
-            || { echo "base branch $base not found" >&2; exit 1; }
-          # Merge commits are skipped (git writes their subjects), and so are reverts, which
-          # git writes in its own format. Every offender is listed before the step fails.
-          pattern='^(T[0-9]+(\.[0-9]+)*|(feat|fix|docs|ci|test|chore|style|refactor|perf|build)(\([a-z0-9._/-]+\))?!?): .+'
-          bad=0
-          for sha in $(git rev-list --no-merges --reverse "$base..HEAD"); do
-            subject=$(git log -1 --format=%s "$sha")
-            case "$subject" in
-              "Revert "*) continue ;;
-            esac
-            if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
-              echo "neither '<task id>: <title>' nor a Conventional Commit: $sha $subject" >&2
-              bad=1
-            fi
-          done
-          exit $bad
-
   build:
     name: ${{ matrix.os }} (${{ matrix.target }})
-    # Draft PRs skip. A docs-only change still runs the job with every step a no-op, so the
-    # required `<os> (<target>)` checks report instead of waiting.
-    if: >-
-      !cancelled()
-      && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     # Fork PRs keep the hosted macOS label; MACOS_CI_DISABLED moves the macOS job to Ubuntu as a no-op.
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
-        include:
-          - os: macos-15
-            target: macosArm64
-            task: MacosArm64
-            ext: kexe
-          - os: ubuntu-24.04
-            target: linuxX64
-            task: LinuxX64
-            ext: kexe
-          - os: windows-2025
-            target: mingwX64
-            task: MingwX64
-            ext: exe
+        include: ${{ fromJSON(inputs.targets) }}
     defaults:
       run:
         shell: bash
@@ -100,7 +43,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # Pinned to a commit; bump it (and the tag in the comment) when aulo needs newer shared code.
       - if: env.RUN == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -219,9 +161,7 @@ jobs:
   linux-arm64:
     name: ubuntu-24.04-arm (linuxArm64)
     needs: build
-    if: >-
-      !cancelled()
-      && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: contains(inputs.targets, 'linuxX64')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     env:

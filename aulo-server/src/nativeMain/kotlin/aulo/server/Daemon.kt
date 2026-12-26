@@ -2,6 +2,8 @@ package aulo.server
 
 import aulo.config.Config
 import aulo.grpc.Endpoint
+import aulo.grpc.GrpcClient
+import aulo.grpc.GrpcException
 import aulo.grpc.ServerHandler
 import aulo.grpc.Tls
 import aulo.secrets.OwnerOnlyException
@@ -11,11 +13,13 @@ import aulo.server.generated.grpcHandlers
 import aulo.store.Store
 import aulo.store.databasePath
 import aulo.v1.ModelRef
+import fs.EntryKind
 import fs.FileLock
 import fs.FsException
 import fs.atomic
 import fs.bytesIfExists
 import fs.createDirAll
+import fs.entryKind
 import fs.removeFile
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -85,6 +89,7 @@ suspend fun runDaemon(
     try {
         // Written under the lock, so a pidfile names the live aulod or one that died holding it.
         atomic(pidFile, "${getpid()}\n".encodeToByteArray())
+        clearStaleSocket(listeners.local)
         Store.open(databasePath(Path(home)).toString()).use { store ->
             val tokens = ensureFirstToken(store, secrets)
             val main = config.providers.tiers.main
@@ -110,7 +115,32 @@ suspend fun runDaemon(
     }
 }
 
-private fun Endpoint.display(): String =
+/**
+ * Removes the socket an aulod that died left behind, because a bind refuses a path that exists.
+ * Called under the lock, so no aulod of this home is its listener. Only a socket nothing answers
+ * on is removed: a file of another kind, or a socket something else listens on, stays and fails
+ * the start. Windows shows a socket as a plain file, so there nothing is removed.
+ */
+private suspend fun clearStaleSocket(socket: Endpoint.Unix) {
+    val path = Path(socket.path)
+    try {
+        val kind = entryKind(path) ?: return
+        if (kind != EntryKind.Other) throw ListenerConfigException("${socket.path} is in the way of aulod's socket; remove it")
+        val answered =
+            try {
+                GrpcClient.connect(socket).close()
+                true
+            } catch (_: GrpcException) {
+                false
+            }
+        if (answered) throw ListenerConfigException("something else is listening on ${socket.path}")
+        removeFile(path)
+    } catch (e: FsException) {
+        throw ListenerConfigException("cannot remove the old socket ${socket.path}: ${e.detail}")
+    }
+}
+
+internal fun Endpoint.display(): String =
     when (this) {
         is Endpoint.Unix -> "unix:$path"
         is Endpoint.Tcp -> if (':' in host) "[$host]:$port" else "$host:$port"
