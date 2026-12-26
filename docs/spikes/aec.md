@@ -1,3 +1,10 @@
+---
+title: "Spike T0.6: echo cancellation from Rust"
+tags:
+  - aulo
+  - research
+---
+
 # Spike T0.6: echo cancellation from Rust
 
 Question: which acoustic echo canceller (AEC) should `aulo-audio` use so that barge-in does not fire on aulo's own voice? The candidates were:
