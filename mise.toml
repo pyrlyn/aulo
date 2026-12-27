@@ -19,7 +19,7 @@ ninja = "1.13.2"
 # Workflow lint (hk.pkl); CI lints through the pipeline workflow.
 "github:jdx/jactionlint" = "2.7.1" # the pre-push hook and local `mise x -- jactionlint`
 hk = "2.17.0" # runs jactionlint as a pre-push hook (hk.pkl); `mise x -- hk install --mise`
-shellcheck = "0.11.0" # used by jactionlint for run: scripts; CI uses the runner image's copy
+shellcheck = "0.12.0" # used by jactionlint for run: scripts; CI uses the runner image's copy
 cue = "0.18.0" # generates .github/workflows/*.yml from ci/cue (`mise run ci:gen`)
 node = "26.12.1" # Active LTS; runtime for the npm: tools below
 "npm:agent-browser" = "0.39.2" # browser automation CLI for agents: Run and verify the browser tasks aulo performs.
