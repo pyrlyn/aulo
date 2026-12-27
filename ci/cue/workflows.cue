@@ -1,7 +1,8 @@
-// GitHub Actions workflows of aulo generated from CUE. .github/workflows/pipeline.yml and
-// ci-command.yml are generated from this package with `mise run ci:gen`; `mise run ci:check` fails
-// when they differ from the committed files. Edit this file, never the YAML. The Kotlin/Native Gradle build is not
-// here: it lives in the hand-written ci.yml, which the pipeline calls.
+// GitHub Actions workflow `pipeline` of aulo. All workflows in .github/workflows are generated from this
+// package with `mise run ci:gen`; `mise run ci:check` fails when they differ from the committed files.
+// Edit these files, never the YAML. The rules every repository shares (when CI starts, concurrency,
+// the stop step, the manual result) and the action pins come from github.com/pyrlyn/ci. The
+// Kotlin/Native Gradle build is in ci.cue; this pipeline calls it.
 //
 // Order: the linters and scans, then the Linux build and tests, then macOS and Windows. A failed job
 // stops the rest. A pull request starts CI once, when it is opened or marked ready for review;
@@ -13,27 +14,17 @@ package ci
 import (
 	"encoding/json"
 
-	"cue.dev/x/githubactions"
+	rules "github.com/pyrlyn/ci/pipeline"
 	shared "github.com/pyrlyn/ci/steps"
 )
-
-// Action pins that the shared github.com/pyrlyn/ci module (package steps) does not carry yet.
-// The same versions pyrlyn-archive/ci-old ran here before.
-_pins: {
-	codeqlInit:    {repo: "github/codeql-action/init", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
-	codeqlAnalyze: {repo: "github/codeql-action/analyze", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
-	uploadSarif:   {repo: "github/codeql-action/upload-sarif", sha: "24c54180a607b1449ed407dd24f251e4e9147c8d", tag: "v4.38.3"}
-	setupGradle:   {repo: "gradle/actions/setup-gradle", sha: "8da46b539cd8fe6ab27ca75128919a18d757604c", tag: "v6.4.1"}
-}
-_uses: {for k, p in _pins {(k): "\(p.repo)@\(p.sha)"}}
 
 _semgrepImage: "semgrep/semgrep@sha256:acaac22ffc7b7cc5926de0751b223bce0b2491c33d18422fa72f632c78d81198"
 
 // The commit of pyrlyn/packages (pyrlyn-kit and the shared build settings) that CI builds with. Bump
-// it when aulo needs newer shared code, here and in the hand-written ci.yml.
+// it when aulo needs newer shared code; the build in ci.cue takes the same commit.
 _packagesRef: "cc286918bf40a71aa09dd5cfcf6497fc173d36de"
 
-// The targets of ci.yml, by stage. linuxArm64 is cross-linked by the Linux x86_64 job.
+// The targets of the build in ci.cue, by stage. linuxArm64 is cross-linked by the Linux x86_64 job.
 _linuxTargets: [
 	{os: "ubuntu-24.04", target: "linuxX64", task: "LinuxX64", ext: "kexe"},
 ]
@@ -42,77 +33,43 @@ _desktopTargets: [
 	{os: "windows-2025", target: "mingwX64", task: "MingwX64", ext: "exe"},
 ]
 
-// Shared workflows and the stop action of pyrlyn/ci, at one commit.
-_ciSha: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
-
-// Draft pull requests skip every job until marked ready (the trigger lists ready_for_review).
-_notDraft: "github.event_name != 'pull_request' || !github.event.pull_request.draft"
-
-// Last step of a job that has others beside it: a failure cancels the whole run. The job needs
-// `actions: write`.
-_stopRun: {
-	if:   "failure()"
-	uses: "pyrlyn/ci/.github/actions/stop-run@\(_ciSha)"
-}
-_stopPermissions: {
-	contents: "read"
-	actions:  "write"
-}
-
 // The jobs of the first stage.
 _checks: ["cue", "actionlint", "commits", "ktlint", "codeql", "semgrep"]
 
-workflows: pipeline: githubactions.#Workflow & {
+workflows: pipeline: {
 	name: "pipeline"
 	on: {
 		push: branches: ["main"]
 		pull_request: {
 			branches: ["main"]
-			types:    ["opened", "reopened", "ready_for_review"]
+			types:    rules.#PullRequestTypes
 		}
 		schedule:          [{cron: "17 4 * * 1"}]
 		workflow_dispatch: {}
 	}
 	// A pull request and the manual runs of its branch share a group. Runs of main wait in a queue.
-	concurrency: {
-		group:                "pipeline-${{ github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}"
+	concurrency: rules.#Concurrency & {
+		#prefix:              "pipeline"
 		"cancel-in-progress": "${{ github.ref != 'refs/heads/main' }}"
 	}
 	permissions: contents: "read"
 
 	jobs: {
 		// The generated YAML must match ci/cue.
-		cue: {
-			name:              "cue"
-			if:                _notDraft
-			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": 10
-			permissions:       _stopPermissions
-			steps: [
-				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {install_args: "cue python", version: "2026.12.10"}},
-				{
-					name: "Vet ci/cue and check the generated workflow"
-					// Only cue and python are installed; the task must not pull the rest of mise.toml.
-					env: MISE_TASK_RUN_AUTO_INSTALL: "false"
-					run: "mise run ci:check"
-				},
-				_stopRun,
-			]
-		}
+		cue: rules.#Generated & {name: "cue", #stopRun: true}
 
 		// The workflow lint the pre-push hook (hk.pkl) runs, with .github/jactionlint.yaml.
 		actionlint: {
 			name:              "actionlint"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 10
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
 				shared.#MiseInstall & {with: {install_args: "github:jdx/jactionlint shellcheck", version: "2026.12.10"}},
 				{run: "jactionlint --color"},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -120,10 +77,10 @@ workflows: pipeline: githubactions.#Workflow & {
 		// job passes at once.
 		commits: {
 			name:              "commits"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 5
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			steps: [
 				// Full history: the check ranges from the base branch to HEAD.
 				shared.#Checkout & {with: {"fetch-depth": 0, "persist-credentials": false}},
@@ -153,18 +110,18 @@ workflows: pipeline: githubactions.#Workflow & {
 						exit $bad
 						"""
 				},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
-		// ktlint alone, before anything is built. The build in ci.yml repeats it on every target as
+		// ktlint alone, before anything is built. The build in ci.cue repeats it on every target as
 		// part of its one Gradle run. The tools are the ones the build installs.
 		ktlint: {
 			name:              "ktlint"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-24.04"
 			"timeout-minutes": 20
-			permissions:       _stopPermissions
+			permissions:       rules.#StopPermissions
 			env: {
 				KOTLIN_KIT_DIR:      "${{ github.workspace }}/packages/pyrlyn-kit"
 				SHARED_SETTINGS_DIR: "${{ github.workspace }}/packages/shared-settings"
@@ -180,11 +137,11 @@ workflows: pipeline: githubactions.#Workflow & {
 					}
 				},
 				shared.#MiseInstall & {with: {install_args: "java python uv conan cmake ninja", version: "2026.12.10"}},
-				{uses: _uses.setupGradle},
+				{uses: shared.#Actions.setupGradle.ref},
 				{
 					// Restore only: this job must not save a toolchain without what the build adds to it.
 					name: "Restore the Kotlin/Native toolchain"
-					uses: "actions/cache/restore@\(shared.#Actions.cache.sha)"
+					uses: shared.#Actions.cacheRestore.ref
 					with: {
 						path:           "~/.konan"
 						key:            "konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}"
@@ -192,7 +149,7 @@ workflows: pipeline: githubactions.#Workflow & {
 					}
 				},
 				{run: "./gradlew ktlintCheck --console=plain"},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -200,7 +157,7 @@ workflows: pipeline: githubactions.#Workflow & {
 		// CodeQL's java-kotlin mode (that extractor traces a JVM compilation).
 		codeql: {
 			name:              "codeql / ${{ matrix.language }}"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 30
 			permissions: {
@@ -215,21 +172,21 @@ workflows: pipeline: githubactions.#Workflow & {
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
 				{
-					uses: _uses.codeqlInit
+					uses: shared.#Actions.codeqlInit.ref
 					with: {
 						languages:    "${{ matrix.language }}"
 						"build-mode": "none"
 						queries:      "security-and-quality"
 					}
 				},
-				{uses: _uses.codeqlAnalyze, with: category: "/language:${{ matrix.language }}"},
-				_stopRun,
+				{uses: shared.#Actions.codeqlAnalyze.ref, with: category: "/language:${{ matrix.language }}"},
+				rules.#StopRun,
 			]
 		}
 
 		semgrep: {
 			name:              "semgrep"
-			if:                _notDraft
+			if:                rules.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 30
 			permissions: {
@@ -264,14 +221,14 @@ workflows: pipeline: githubactions.#Workflow & {
 						"""
 				},
 				{
-					uses: _uses.uploadSarif
+					uses: shared.#Actions.codeqlSarif.ref
 					if:   "always() && hashFiles('semgrep.sarif') != ''"
 					with: {
 						sarif_file: "semgrep.sarif"
 						category:   "semgrep"
 					}
 				},
-				_stopRun,
+				rules.#StopRun,
 			]
 		}
 
@@ -303,7 +260,7 @@ workflows: pipeline: githubactions.#Workflow & {
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": 5
 			needs:             _checks
-			if:                "always() && (\(_notDraft))"
+			if:                "always() && (\(rules.#NotDraft))"
 			steps: [{
 				name: "Required jobs passed"
 				env: {
@@ -317,40 +274,9 @@ workflows: pipeline: githubactions.#Workflow & {
 			}]
 		}
 
-		"manual-result": {
-			name:  "manual result"
+		"manual-result": rules.#ManualResult & {
 			needs: [for j in _checks {j}, "linux", "desktop", "required"]
-			if:    "always() && github.event_name == 'workflow_dispatch'"
-			permissions: statuses: "write"
-			uses: "pyrlyn/ci/.github/workflows/ci-report.yml@\(_ciSha)"
-			with: {
-				needs:    "${{ toJSON(needs) }}"
-				required: "pipeline / gate=required"
-			}
+			with: required: "pipeline / gate=required"
 		}
-	}
-}
-
-// Comment `/ci`, `run ci` or `запусти ci` on a pull request to run pipeline.yml for its last commit.
-// Needs write access to the repository. GitHub starts this workflow from the default branch. The
-// shared workflow checks the author's access and never runs code of the pull request.
-workflows: "ci-command": githubactions.#Workflow & {
-	name: "CI command"
-	on: issue_comment: types: ["created"]
-	permissions: {}
-	// One group per comment, so that a later comment never drops the command.
-	concurrency: {
-		group:                "ci-command-${{ github.event.comment.id }}"
-		"cancel-in-progress": true
-	}
-	jobs: command: {
-		permissions: {
-			actions:         "write"
-			contents:        "read"
-			"pull-requests": "write"
-			statuses:        "write"
-		}
-		uses: "pyrlyn/ci/.github/workflows/ci-command.yml@\(_ciSha)"
-		with: workflows: "pipeline.yml"
 	}
 }
