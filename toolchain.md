@@ -18,7 +18,7 @@ the planned stack is in `spec.md` and `research.md` Part 4. The implementation i
 | python3 | system / mise (`mise.toml`) | Runs `scripts/sync-issues.py` (stdlib only) | https://github.com/python/cpython |
 | gh | brew / mise | Creates labels, milestones and issues from `plan/` | https://github.com/cli/cli |
 | just | mise (`mise.toml`) | Task runner (`justfile`) | https://github.com/casey/just |
-| arbitre | mise (`mise.toml` pins `github:jdx/arbitre` 2.0.2) | Lint the workflows (the pre-push hook and `mise x -- arbitre`) | https://github.com/jdx/arbitre |
+| arbitre | mise (`mise.toml` pins `github:jdx/arbitre` 3.2.0) | Lint the workflows (the pre-push hook and `mise x -- arbitre`) | https://github.com/jdx/arbitre |
 | hk | mise (`mise.toml` pins 2.5.0) | Runs arbitre as a pre-push hook (`hk.pkl`) | https://github.com/jdx/hk |
 | shellcheck | mise (`mise.toml` pins 0.11.0) | Checks `run:` scripts inside arbitre | https://github.com/koalaman/shellcheck |
 | cue | mise (`mise.toml` pins 0.18.0) | Generates `.github/workflows/*.yml` from `ci/cue` with the shared pyrlyn/ci module (`mise run ci:gen`) | https://github.com/cue-lang/cue |
