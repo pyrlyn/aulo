@@ -69,6 +69,7 @@ workflows: pipeline: {
 				shared.#Checkout & {with: "persist-credentials": false},
 				shared.#MiseInstall & {with: {install_args: "github:jdx/jactionlint shellcheck", version: "2026.12.10"}},
 				{run: "jactionlint --color"},
+				{name: "Test workflow grep checks", run: "python3 scripts/test-workflow-grep.py"},
 				rules.#StopRun,
 			]
 		}
@@ -102,7 +103,7 @@ workflows: pipeline: {
 						  case "$subject" in
 						    "Revert "*) continue ;;
 						  esac
-						  if ! printf '%s\\n' "$subject" | grep -Eq "$pattern"; then
+						  if ! grep -Eq "$pattern" <<<"$subject"; then
 						    echo "neither '<task id>: <title>' nor a Conventional Commit: $sha $subject" >&2
 						    bad=1
 						  fi

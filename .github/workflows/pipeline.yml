@@ -59,6 +59,8 @@ jobs:
           version: "2026.12.10"
           install_args: github:jdx/jactionlint shellcheck
       - run: jactionlint --color
+      - name: Test workflow grep checks
+        run: python3 scripts/test-workflow-grep.py
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   commits:
@@ -92,7 +94,7 @@ jobs:
             case "$subject" in
               "Revert "*) continue ;;
             esac
-            if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+            if ! grep -Eq "$pattern" <<<"$subject"; then
               echo "neither '<task id>: <title>' nor a Conventional Commit: $sha $subject" >&2
               bad=1
             fi
