@@ -48,10 +48,12 @@ with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "check.sh"
             script.write_text(
                 "#!/usr/bin/env bash\nset -euo pipefail\n"
-                'exe=aulo\nout=$TEST_VALUE\nsubject=$TEST_VALUE\n'
+                'exe=aulo\nout=$(cat "$TEST_FILE")\nsubject=$(cat "$TEST_FILE")\n'
                 + pattern_line + "\n" + command + "\n" + ': "$exe" "$out" "$subject" "$pattern"\n'
             )
-            env = dict(os.environ, TEST_VALUE=value)
+            data = Path(tmp) / "value.txt"
+            data.write_text(value + "\n")
+            env = dict(os.environ, TEST_FILE=str(data))
             result = subprocess.run([bash, str(script)], env=env, capture_output=True, text=True)
             assert (result.returncode == 0) == success, (command, result.stderr)
             subprocess.run(["shellcheck", str(script)], check=True)
