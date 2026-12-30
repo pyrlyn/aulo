@@ -67,7 +67,7 @@ workflows: pipeline: {
 			permissions:       rules.#StopPermissions
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {install_args: "github:jdx/arbitre shellcheck", version: "2026.12.10"}},
+				shared.#MiseInstall & {with: {install_args: "github:jdx/arbitre shellcheck", version: "2026.12.15"}},
 				{run: "arbitre --color"},
 				rules.#StopRun,
 			]
@@ -136,7 +136,7 @@ workflows: pipeline: {
 						"persist-credentials": false
 					}
 				},
-				shared.#MiseInstall & {with: {install_args: "java python uv conan cmake ninja", version: "2026.12.10"}},
+				shared.#MiseInstall & {with: {install_args: "java python uv conan cmake ninja", version: "2026.12.15"}},
 				{uses: shared.#Actions.setupGradle.ref},
 				{
 					// Restore only: this job must not save a toolchain without what the build adds to it.
