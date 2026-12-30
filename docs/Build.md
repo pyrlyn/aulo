@@ -54,6 +54,11 @@ mise x -- arbitre --baseline-write   # refresh the baseline after fixing finding
 mise x -- hk install --mise              # install the pre-push hook once per clone
 ```
 
+ShellCheck 0.12 warns (SC2337) when a pipeline sends output to `grep -q` with `pipefail` enabled. Workflow scripts therefore use here-strings (`<<<`) and run with bash.
+Run `python3 scripts/test-workflow-grep.py` to test these checks; the `actionlint` job of `pipeline.yml` runs the same test. To disable the test, remove the
+`Test workflow grep checks` step from `ci/cue/workflows.cue` and regenerate.
+The test covers the smoke-test and commit-subject checks only.
+
 Generated workflows (`.github/workflows/*.yml`; change `ci/cue/`, never the YAML):
 
 ```bash

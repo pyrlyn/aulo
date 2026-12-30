@@ -143,11 +143,11 @@ workflows: ci: {
 					for exe in aulo aulod; do
 					  out=$("aulo/build/bin/$TARGET/${exe}ReleaseExecutable/$exe.$EXT" --version)
 					  echo "$out"
-					  printf '%s\\n' "$out" | grep -q "^$exe " || { echo "$exe did not print its version" >&2; exit 1; }
+					  grep -q "^$exe " <<<"$out" || { echo "$exe did not print its version" >&2; exit 1; }
 					done
 					out=$("aulo/build/bin/$TARGET/auloReleaseExecutable/aulo.$EXT" config show --origin)
 					echo "$out"
-					printf '%s\\n' "$out" | grep -q '^policy.approval_timeout_secs = 60  # built-in defaults' || { echo "aulo config show failed" >&2; exit 1; }
+					grep -q '^policy.approval_timeout_secs = 60  # built-in defaults' <<<"$out" || { echo "aulo config show failed" >&2; exit 1; }
 
 					"""
 			}, {
@@ -213,11 +213,11 @@ workflows: ci: {
 					  chmod +x "bin/${exe}ReleaseExecutable/$exe.kexe"
 					  out=$("bin/${exe}ReleaseExecutable/$exe.kexe" --version)
 					  echo "$out"
-					  printf '%s\\n' "$out" | grep -q "^$exe " || { echo "$exe did not print its version" >&2; exit 1; }
+					  grep -q "^$exe " <<<"$out" || { echo "$exe did not print its version" >&2; exit 1; }
 					done
 					out=$(bin/auloReleaseExecutable/aulo.kexe config show --origin)
 					echo "$out"
-					printf '%s\\n' "$out" | grep -q '^policy.approval_timeout_secs = 60  # built-in defaults' || { echo "aulo config show failed" >&2; exit 1; }
+					grep -q '^policy.approval_timeout_secs = 60  # built-in defaults' <<<"$out" || { echo "aulo config show failed" >&2; exit 1; }
 
 					"""
 			}]
