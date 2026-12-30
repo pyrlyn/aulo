@@ -18,7 +18,7 @@ pins the rest:
 | just | wrappers in the [justfile](../justfile) |
 | Conan, CMake, Ninja | build and fetch the C libraries |
 | Python, uv | `scripts/sync-issues.py` |
-| jactionlint, hk, shellcheck | workflow lint and the pre-push hook |
+| arbitre, hk, shellcheck | workflow lint and the pre-push hook |
 | CUE | generates the workflows from [ci/cue](../ci/cue/) |
 | Node, agent-browser, agent-device | browser and device automation CLIs |
 
@@ -49,8 +49,8 @@ just api-docs              # regenerate docs/api from proto/ (buf generate proto
 Workflow lint:
 
 ```bash
-mise x -- jactionlint                    # lint workflows, composite actions, dependabot.yml
-mise x -- jactionlint --baseline-write   # refresh the baseline after fixing findings
+mise x -- arbitre                    # lint workflows, composite actions, dependabot.yml
+mise x -- arbitre --baseline-write   # refresh the baseline after fixing findings
 mise x -- hk install --mise              # install the pre-push hook once per clone
 ```
 

@@ -60,7 +60,7 @@ workflows: ci: {
 				name: "Install the JDK and the C library build tools (mise.toml)"
 				uses: shared.#Actions.mise.ref
 				with: {
-					version:      "2026.12.10"
+					version:      "2026.12.15"
 					install_args: "java python uv conan cmake ninja"
 				}
 			}, {

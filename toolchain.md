@@ -18,12 +18,12 @@ the planned stack is in `spec.md` and `research.md` Part 4. The implementation i
 | python3 | system / mise (`mise.toml`) | Runs `scripts/sync-issues.py` (stdlib only) | https://github.com/python/cpython |
 | gh | brew / mise | Creates labels, milestones and issues from `plan/` | https://github.com/cli/cli |
 | just | mise (`mise.toml`) | Task runner (`justfile`) | https://github.com/casey/just |
-| jactionlint | mise (`mise.toml` pins `github:jdx/jactionlint` 2.0.2) | Lint the workflows (the pre-push hook and `mise x -- jactionlint`) | https://github.com/jdx/jactionlint |
-| hk | mise (`mise.toml` pins 2.5.0) | Runs jactionlint as a pre-push hook (`hk.pkl`) | https://github.com/jdx/hk |
-| shellcheck | mise (`mise.toml` pins 0.12.0) | Checks `run:` scripts inside jactionlint | https://github.com/koalaman/shellcheck |
+| arbitre | mise (`mise.toml` pins `github:jdx/arbitre` 3.2.0) | Lint the workflows (the pre-push hook and `mise x -- arbitre`) | https://github.com/jdx/arbitre |
+| hk | mise (`mise.toml` pins 2.5.0) | Runs arbitre as a pre-push hook (`hk.pkl`) | https://github.com/jdx/hk |
+| shellcheck | mise (`mise.toml` pins 0.12.0) | Checks `run:` scripts inside arbitre | https://github.com/koalaman/shellcheck |
 | cue | mise (`mise.toml` pins 0.18.0) | Generates `.github/workflows/*.yml` from `ci/cue` with the shared pyrlyn/ci module (`mise run ci:gen`) | https://github.com/cue-lang/cue |
 | buf (1.73.0) | brew | Lints and builds the protos, `buf format`, breaking-change check (`proto/buf.yaml`) | https://github.com/bufbuild/buf |
-| mise | brew | Pins the JDK, just, jactionlint, hk, shellcheck, Python and the agent CLIs | https://github.com/jdx/mise |
+| mise | brew | Pins the JDK, just, arbitre, hk, shellcheck, Python and the agent CLIs | https://github.com/jdx/mise |
 | conan (2.33.0) | mise (`mise.toml`) | Installs the static C libraries: SQLite that pyrlyn-kit's `db-native` links into the Windows binaries (`pyrlyn-kit/db-native/conan.lock`), and the packages in the Conan table below (`aulo.conan` plugin, profiles in `conan/`) | https://github.com/conan-io/conan |
 | cmake (3.31.12) | mise (`mise.toml`) | Conan's builds of those libraries from source (every target but macOS) | https://github.com/Kitware/CMake |
 | ninja (1.13.2) | mise (`mise.toml`) | CMake's generator for those builds on a Windows host | https://github.com/ninja-build/ninja |

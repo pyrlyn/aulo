@@ -43,7 +43,7 @@ jobs:
         name: Install the JDK and the C library build tools (mise.toml)
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "2026.12.10"
+          version: "2026.12.15"
           install_args: java python uv conan cmake ninja
       - if: env.RUN == 'true'
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

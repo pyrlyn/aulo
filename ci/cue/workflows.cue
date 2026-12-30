@@ -58,7 +58,7 @@ workflows: pipeline: {
 		// The generated YAML must match ci/cue.
 		cue: rules.#Generated & {name: "cue", #stopRun: true}
 
-		// The workflow lint the pre-push hook (hk.pkl) runs, with .github/jactionlint.yaml.
+		// The workflow lint the pre-push hook (hk.pkl) runs, with .github/arbitre.yaml.
 		actionlint: {
 			name:              "actionlint"
 			if:                rules.#NotDraft
@@ -67,8 +67,8 @@ workflows: pipeline: {
 			permissions:       rules.#StopPermissions
 			steps: [
 				shared.#Checkout & {with: "persist-credentials": false},
-				shared.#MiseInstall & {with: {install_args: "github:jdx/jactionlint shellcheck", version: "2026.12.10"}},
-				{run: "jactionlint --color"},
+				shared.#MiseInstall & {with: {install_args: "github:jdx/arbitre shellcheck", version: "2026.12.15"}},
+				{run: "arbitre --color"},
 				{name: "Test workflow grep checks", run: "python3 scripts/test-workflow-grep.py"},
 				rules.#StopRun,
 			]
@@ -137,7 +137,7 @@ workflows: pipeline: {
 						"persist-credentials": false
 					}
 				},
-				shared.#MiseInstall & {with: {install_args: "java python uv conan cmake ninja", version: "2026.12.10"}},
+				shared.#MiseInstall & {with: {install_args: "java python uv conan cmake ninja", version: "2026.12.15"}},
 				{uses: shared.#Actions.setupGradle.ref},
 				{
 					// Restore only: this job must not save a toolchain without what the build adds to it.

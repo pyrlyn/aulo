@@ -74,15 +74,15 @@ notes live in `docs/` and start from `docs/Home.md`.
 
 ## Commands
 
-jactionlint and hk are pinned in `mise.toml`. `.github/jactionlint.yaml` applies the default profile and the
-baseline `.github/jactionlint-baseline.json`. `hk.pkl` runs jactionlint as a pre-push hook:
+arbitre and hk are pinned in `mise.toml`. `.github/arbitre.yaml` applies the default profile and the
+baseline `.github/arbitre-baseline.json`. `hk.pkl` runs arbitre as a pre-push hook:
 
 ```bash
 mise install                               # JDK 21 and the lint tools
 mise x -- ./gradlew test                   # host-target tests (just test)
 mise x -- ./gradlew ktlintCheck            # style (just lint)
-mise x -- jactionlint                      # lint workflows, composite actions, dependabot.yml
-mise x -- jactionlint --baseline-write     # refresh the baseline after fixing findings
+mise x -- arbitre                      # lint workflows, composite actions, dependabot.yml
+mise x -- arbitre --baseline-write     # refresh the baseline after fixing findings
 mise x -- hk install --mise                # install the pre-push hook once per clone
 just api-docs                              # regenerate docs/api from proto/
 ```
