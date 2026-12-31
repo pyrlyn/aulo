@@ -17,6 +17,7 @@ documentation; the repository root is the vault and notes live in `docs/`.
 - [[Modules]]: one note per Gradle module
 - [[Build]]: toolchain, build, test, lint and CI
 - [[Usage]]: the `aulo` and `aulod` command lines as implemented
+- [[remaining-work]]: what is left to do, by priority
 
 ## Specification and research
 
