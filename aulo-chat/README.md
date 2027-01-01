@@ -34,10 +34,13 @@ SHA-256 of every file the build downloads. The lock wins over the catalog, so a 
 version takes no effect until the locks are rewritten, and a build fails on a file whose
 checksum is not listed. After changing a dependency or a plugin, regenerate both in one run
 on macOS (only there do the iOS frameworks link and the macOS Kotlin/Native bundle resolve;
-run apart, relocking fails on the checksums of what it resolves for the first time):
+run apart, relocking fails on the checksums of what it resolves for the first time). Use an
+empty Gradle user home, as `-g` does here: Gradle leaves out the parent POMs and imported BOMs
+it finds already parsed in its cache, and the next build without that cache, such as CI, fails
+on them:
 
 ```bash
-./gradlew --write-locks --write-verification-metadata sha256 resolveAndLockAll build \
+./gradlew -g "$(mktemp -d)" --write-locks --write-verification-metadata sha256 resolveAndLockAll build \
   :server:installDist :androidApp:assembleRelease \
   :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:packageDistributionForCurrentOS
 ```
