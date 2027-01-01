@@ -42,8 +42,10 @@ run apart, relocking fails on the checksums of what it resolves for the first ti
   :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:packageDistributionForCurrentOS
 ```
 
-The Compose Desktop, Skiko and Kotlin/Native files for Linux and Windows hosts are trusted by
-name in that file instead: their names carry the host, so one host cannot list the others.
+The Compose Desktop, Skiko, Kotlin/Native and aapt2 files for Linux and Windows hosts are trusted
+by name in that file instead: their names carry the host, so one host cannot list the others. The
+`buf` executables for Linux and Windows x86_64 are listed by hand, so a new `buf` version needs
+their checksums from Maven Central too.
 
 ### Desktop
 
@@ -176,6 +178,10 @@ web target yet (see below), so the Web mockups have no code counterpart.
   client against the real development server over gRPC (streaming, dialog memory, stop,
   model switch, a refused turn and retry, losing the server and reconnecting).
 - `:composeApp:jvmTest` — the chat screen in each state, and the rendered images.
+
+CI ([aulo-chat.yml](../.github/workflows/aulo-chat.yml)) runs these and builds the debug APK on
+Linux, then links the iOS framework on macOS, for pull requests that change `aulo-chat/` or
+`proto/`. The Xcode project itself and the release APK are built by hand only.
 
 ## Limits of the skeleton
 
