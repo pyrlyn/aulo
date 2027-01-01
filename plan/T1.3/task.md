@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P0
+complexity: 4
+readiness: 0%
+agent:
+---
+
 # T1.3. Extract llm-openai: Chat and Responses wires
 
 Stage: S1 · Area: shared · Depends on: T1.2 · Blocks: 2 task(s)

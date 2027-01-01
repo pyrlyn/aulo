@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P1
+complexity: 4
+readiness: 0%
+agent:
+---
+
 # T0.6. Spike: echo cancellation
 
 Stage: S0 · Area: spike · Depends on: T0.3 · Blocks: 2 task(s)

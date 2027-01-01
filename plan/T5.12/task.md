@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P1
+complexity: 3
+readiness: 0%
+agent:
+---
+
 # T5.12. Untrusted-content guards
 
 Stage: S5 · Area: safety · Depends on: T5.1, T1.11 · Blocks: 0 task(s)

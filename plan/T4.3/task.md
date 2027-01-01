@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P2
+complexity: 2
+readiness: 0%
+agent:
+---
+
 # T4.3. Local server presets and auto-detection
 
 Stage: S4 · Area: providers · Depends on: T4.1 · Blocks: 0 task(s)

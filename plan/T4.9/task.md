@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P0
+complexity: 2
+readiness: 0%
+agent:
+---
+
 # T4.9. Scripted-provider test harness
 
 Stage: S4 · Area: agent · Depends on: T4.6 · Blocks: 1 task(s)

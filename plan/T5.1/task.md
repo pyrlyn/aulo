@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P0
+complexity: 4
+readiness: 0%
+agent:
+---
+
 # T5.1. aulo-policy: rule engine for every tool call
 
 Stage: S5 · Area: safety · Depends on: T1.8, T4.7 · Blocks: 15 task(s)

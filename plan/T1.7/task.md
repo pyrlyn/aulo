@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P1
+complexity: 2
+readiness: 0%
+agent:
+---
+
 # T1.7. llm-router: one provider per tier
 
 Stage: S1 · Area: shared · Depends on: T1.6 · Blocks: 1 task(s)
