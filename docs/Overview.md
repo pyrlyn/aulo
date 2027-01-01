@@ -43,7 +43,8 @@ These parts are in the repository and covered by tests:
 
 ## What is planned
 
-The agent loop, the policy engine (`aulo-policy`), tools for shell, apps, browser and
+The agent loop, the rest of the policy engine ([[aulo-policy]] holds its decision logic, which
+nothing calls yet), tools for shell, apps, browser and
 desktop, MCP, plugins, audio capture and playback, and the remaining gRPC services are
 specified in [[spec]] and scheduled as tasks in [plan/](../plan/README.md). A task is closed
 when its folder holds a `done.md`. Approved work that is not scheduled yet is in

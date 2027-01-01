@@ -41,7 +41,7 @@ documentation; the repository root is the vault and notes live in `docs/`.
 - Executables: [[aulo]], [[aulo-speech-sherpa]], [[aulo-speech-system]]
 - Contracts: [[aulo-types]], [[aulo-proto]], [[aulo-speech]]
 - Daemon libraries: [[aulo-config]], [[aulo-telemetry]], [[aulo-store]], [[aulo-secrets]],
-  [[aulo-grpc]], [[aulo-server]], [[aulo-models]]
+  [[aulo-grpc]], [[aulo-server]], [[aulo-models]], [[aulo-policy]]
 - Speech libraries: [[aulo-voice]], [[aulo-speech-helper]], [[aulo-speech-openai]],
   [[aulo-testkit]]
 - Client and build: [[aulo-chat]], [[build-logic]]

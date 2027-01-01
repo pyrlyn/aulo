@@ -51,6 +51,10 @@ Spec §7 runs every tool call, including one that arrives through MCP or a
 plugin, through the same steps. Each step is a task until the test named in
 that task exists.
 
+The decision logic of the rules, blocklist, mode and approval steps is in
+[[aulo-policy]], with its tests. The daemon runs no tools yet and nothing calls
+that module, so the rows below stay tasks.
+
 | Step | What it stops | Guard |
 | --- | --- | --- |
 | Rules | A call that matches a deny, or that no allow covers | `task:` T5.1, grammar from T1.8 |
