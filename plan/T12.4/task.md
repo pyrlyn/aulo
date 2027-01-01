@@ -6,12 +6,12 @@ readiness: 0%
 agent:
 ---
 
-# T12.4. macOS: chat list
+# T12.4. aulo-chat: chat list
 
-Stage: S12 · Area: desktop · Depends on: T12.3 · Blocks: 1 task(s)
+Stage: S12 · Area: apps · Depends on: T12.1 · Blocks: 1 task(s)
 
-Sidebar with chats grouped by bot: create, rename, delete, search.
+The conversation list of `aulo-chat/design/conversation-list.md`, one Compose implementation for every platform: create, rename, delete and search chats; a sidebar on desktop, a screen of its own on phones. Chats are grouped by bot once bots exist (T14.1).
 
 Done when:
 
-- UI test on recorded fixtures
+- UI tests over a fake repository cover create, rename, delete and search, in both layouts

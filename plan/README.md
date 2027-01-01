@@ -43,10 +43,13 @@ The milestone names `scripts/sync-issues.py` creates.
 - S9. Computer control
 - S10. MCP
 - S11. Plugins, skills and hooks
-- S12. Desktop apps (SwiftUI and WinUI)
+- S12. Chat client (Compose Multiplatform, `aulo-chat`)
 - S13. Server mode
 - S14. Bots, routines and memory
 - S15. Release and docs
+
+T12.1–T12.21 once planned native SwiftUI and WinUI 3 apps. They were rewritten for `aulo-chat`
+(spec §17 D2, D12): T12.2 and T12.15–T12.19 are closed, because one Compose UI serves every platform.
 
 T16.1–T16.8 are audit findings from 2026-10-07. They were re-checked against the Kotlin/Native
 code: T16.3, T16.5 and T16.6 are rewritten for it, and the others are closed. T900 is the

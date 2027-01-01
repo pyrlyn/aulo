@@ -6,12 +6,15 @@ readiness: 0%
 agent:
 ---
 
-# T12.9. macOS: settings — providers and models
+# T12.9. aulo-chat: settings, providers and models
 
-Stage: S12 · Area: desktop · Depends on: T12.3, T4.4 · Blocks: 0 task(s)
+Stage: S12 · Area: apps · Depends on: T12.1, T4.4 · Blocks: 3 task(s)
 
-Add providers, store keys (sent to the daemon, kept in the keychain), default models per tier.
+The settings screen that the other settings cards add their sections to, and its first section: add providers, store keys (sent to the daemon, which keeps them; the client never stores or shows one again), default models per tier.
+
+`aulo-chat/design/` has no screen for this yet: the creator agrees a design before the UI is written, and its file joins that folder.
 
 Done when:
 
-- UI test
+- UI tests over a fake `ConfigService`
+- a test shows that a key is not in the client's cache, state or logs after it is sent

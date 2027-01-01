@@ -6,12 +6,13 @@ readiness: 0%
 agent:
 ---
 
-# T12.21. Interface languages
+# T12.21. aulo-chat: interface languages
 
-Stage: S12 · Area: desktop · Depends on: T12.3, T12.15 · Blocks: 0 task(s)
+Stage: S12 · Area: apps · Depends on: T12.1 · Blocks: 0 task(s)
 
-English and Russian strings in both apps (String Catalogs on macOS, .resw on Windows).
+English and Russian strings as Compose Multiplatform resources, shared by every platform. Today the texts are literals in the Kotlin sources.
 
 Done when:
 
-- missing-string lint passes
+- a check in the build fails on a string that one language lacks
+- a UI test shows the chat screen in Russian

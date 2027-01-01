@@ -101,7 +101,7 @@ The full notes with sources are in `research.md`.
 | Idea | From | aulo's version |
 | --- | --- | --- |
 | Persistent agent host with several bots | Grok Bot | `aulod` hosts several named bots, each with its own prompt, voice, wake word, grants and workspace (T14.1). The host is the user's own machine or server, not a vendor cloud |
-| Agent computer the user can watch and take over | Grok Bot, Muse, dots | Agent screen viewer with Take over and Stop (T12.14, T12.19); `request_takeover` for secrets, 2FA and CAPTCHA (T5.11); a container image as an isolated agent computer (T13.5) |
+| Agent computer the user can watch and take over | Grok Bot, Muse, dots | Agent screen viewer with Take over and Stop (T12.14); `request_takeover` for secrets, 2FA and CAPTCHA (T5.11); a container image as an isolated agent computer (T13.5) |
 | Two-brain voice: a cheap full-duplex front, a slow backend agent | dots/GPT-Live, Gemini Live, OpenClaw | The realtime front has exactly one tool, `consult_agent`. Policy runs in the backend (T8.11). The local cascade is the default and needs no cloud |
 | Work while the user keeps talking | Muse | Utterances during a running turn become steering messages (T8.15) |
 | Wake word = the agent's name, routed to an agent | Muse glasses, OpenClaw | On-device open-vocabulary keyword spotting; each trigger is routed to a bot or chat (T8.6) |

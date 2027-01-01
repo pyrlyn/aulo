@@ -6,12 +6,12 @@ readiness: 0%
 agent:
 ---
 
-# T12.20. Multiple servers
+# T12.20. aulo-chat: multiple servers
 
-Stage: S12 · Area: desktop · Depends on: T12.1 · Blocks: 0 task(s)
+Stage: S12 · Area: apps · Depends on: T12.1 · Blocks: 0 task(s)
 
-aulo-app keeps a list of connections (local daemon, remote servers) and switches between them; both apps expose it.
+`:shared` keeps a list of connections (local daemon, remote servers), each with its own pin, token and cached chats, and switches between them.
 
 Done when:
 
-- aulo-app test switches servers
+- a test switches servers and shows that no chat, token or cache entry of one reaches the other

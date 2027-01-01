@@ -8,7 +8,7 @@ agent:
 
 # T12.15. Windows app scaffold (WinUI 3)
 
-Stage: S12 · Area: desktop · Depends on: T12.2 · Blocks: 4 task(s)
+Stage: S12 · Area: desktop · Depends on: T12.2 · Blocks: 0 task(s)
 
 desktop/windows WinUI 3 (C#) project on the aulo-ffi C# bindings: window, tray icon, connection, startup entry for aulod.
 
