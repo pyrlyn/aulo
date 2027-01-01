@@ -44,6 +44,7 @@ include(
     ":aulo-secrets",
     ":aulo-server",
     ":aulo-models",
+    ":aulo-policy",
     ":aulo-speech",
     ":aulo-speech-helper",
     ":aulo-speech-openai",

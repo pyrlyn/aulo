@@ -23,6 +23,7 @@ and declares a role; see [[Architecture#Module roles]].
 | [[aulo-secrets]] | `LIBRARY` | Keeps secrets out of files where the OS has a keychain: macOS Keychain, Windows Credential Manager, or the Secret Service on Linux. |
 | [[aulo-server]] | `LIBRARY` | Binds services to the gRPC stack and runs the daemon. |
 | [[aulo-models]] | `LIBRARY` | Installs speech models into `<aulo home>/models/<id>` from a catalog embedded in the binary. |
+| [[aulo-policy]] | `LIBRARY` | Decides whether a tool call runs, asks a person or is refused. Nothing calls it yet. |
 | [[aulo-speech]] | `CONTRACT` | The speech engine contract: `SttEngine`, `TtsEngine`, `Vad`, `KeywordSpotter` and `TurnDetector`. |
 | [[aulo-voice]] | `LIBRARY` | Picks the speech engine and prepares text for speaking. |
 | [[aulo-speech-helper]] | `LIBRARY` | The pipe protocol between aulod and speech helper processes, and both ends of it. |
