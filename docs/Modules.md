@@ -24,7 +24,7 @@ and declares a role; see [[Architecture#Module roles]].
 | [[aulo-server]] | `LIBRARY` | Binds services to the gRPC stack and runs the daemon. |
 | [[aulo-models]] | `LIBRARY` | Installs speech models into `<aulo home>/models/<id>` from a catalog embedded in the binary. |
 | [[aulo-speech]] | `CONTRACT` | The speech engine contract: `SttEngine`, `TtsEngine`, `Vad`, `KeywordSpotter` and `TurnDetector`. |
-| [[aulo-voice]] | `LIBRARY` | Picks the speech engine and prepares text for speaking. |
+| [[aulo-voice]] | `LIBRARY` | Picks the speech engine, prepares text for speaking and decides whose turn it is. |
 | [[aulo-speech-helper]] | `LIBRARY` | The pipe protocol between aulod and speech helper processes, and both ends of it. |
 | [[aulo-speech-sherpa]] | `SURFACE` | The sherpa-onnx speech-to-text helper executable. |
 | [[aulo-speech-system]] | `SURFACE` | The `aulo-speech-system tts` helper executable, which speaks with the operating system's voices. |
