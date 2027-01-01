@@ -8,7 +8,7 @@ agent: Claude Code / claude-fable-5-2
 
 # T12.22. aulo-chat: Compose Multiplatform chat client skeleton
 
-Stage: S12 · Area: apps · Depends on: T3.1 · Blocks: 0 task(s)
+Stage: S12 · Area: apps · Depends on: T3.1 · Blocks: 1 task(s)
 
 The creator asked for a multiplatform chat client on Kotlin Multiplatform with Compose
 Multiplatform (spec §17 D12): one chat screen with streamed replies, a stop button, chat
