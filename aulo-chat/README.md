@@ -34,16 +34,21 @@ SHA-256 of every file the build downloads. The lock wins over the catalog, so a 
 version takes no effect until the locks are rewritten, and a build fails on a file whose
 checksum is not listed. After changing a dependency or a plugin, regenerate both in one run
 on macOS (only there do the iOS frameworks link and the macOS Kotlin/Native bundle resolve;
-run apart, relocking fails on the checksums of what it resolves for the first time):
+run apart, relocking fails on the checksums of what it resolves for the first time). Use an
+empty Gradle user home, as `-g` does here: Gradle leaves out the parent POMs and imported BOMs
+it finds already parsed in its cache, and the next build without that cache, such as CI, fails
+on them:
 
 ```bash
-./gradlew --write-locks --write-verification-metadata sha256 resolveAndLockAll build \
+./gradlew -g "$(mktemp -d)" --write-locks --write-verification-metadata sha256 resolveAndLockAll build \
   :server:installDist :androidApp:assembleRelease \
   :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:packageDistributionForCurrentOS
 ```
 
-The Compose Desktop, Skiko and Kotlin/Native files for Linux and Windows hosts are trusted by
-name in that file instead: their names carry the host, so one host cannot list the others.
+The Compose Desktop, Skiko, Kotlin/Native and aapt2 files for Linux and Windows hosts are trusted
+by name in that file instead: their names carry the host, so one host cannot list the others. The
+`buf` executables for Linux and Windows x86_64 are listed by hand, so a new `buf` version needs
+their checksums from Maven Central too.
 
 ### Desktop
 
@@ -176,6 +181,10 @@ web target yet (see below), so the Web mockups have no code counterpart.
   client against the real development server over gRPC (streaming, dialog memory, stop,
   model switch, a refused turn and retry, losing the server and reconnecting).
 - `:composeApp:jvmTest` — the chat screen in each state, and the rendered images.
+
+CI ([aulo-chat.yml](../.github/workflows/aulo-chat.yml)) runs these and builds the debug APK on
+Linux, then links the iOS framework on macOS, for pull requests that change `aulo-chat/` or
+`proto/`. The Xcode project itself and the release APK are built by hand only.
 
 ## Limits of the skeleton
 

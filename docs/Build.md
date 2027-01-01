@@ -102,11 +102,11 @@ Packages missing from Conan Center have recipes in `conan/recipes/<name>/`.
 ## aulo-chat
 
 [[aulo-chat]] is a separate Gradle build with its own commands; see
-[aulo-chat/README.md](../aulo-chat/README.md).
+[aulo-chat/README.md](../aulo-chat/README.md). Its workflow is described under [[#CI]].
 
 ## CI
 
-Three workflows; draft pull requests skip all their jobs.
+Draft pull requests skip the jobs of every workflow below.
 
 [ci.yml](../.github/workflows/ci.yml):
 
@@ -118,11 +118,21 @@ Three workflows; draft pull requests skip all their jobs.
   `--version` and `aulo config show --origin`;
 - cross-links `linuxArm64` on the Linux job and runs those binaries on an ARM runner.
 
+[aulo-chat.yml](../.github/workflows/aulo-chat.yml), for pull requests that change `aulo-chat/` or
+`proto/`:
+
+- on Ubuntu runs the tests of the development server, the shared module and the desktop UI, and
+  builds the debug APK;
+- on macOS links the iOS framework.
+
+It is not part of `pipeline / gate`, and `/ci` does not start it; start it by hand from the Actions
+page to check a later commit.
+
 > [!warning] CI may not run the tests
 > While the repository variable `SKIP_CI_TESTS` is `true`, CI leaves out `test` and
 > `ktlintCheck` and only links and smoke-tests; the job then shows a `SKIP_CI_TESTS` notice.
 > Run `./gradlew test ktlintCheck` locally before merging. `MACOS_CI_DISABLED` turns the
-> macOS job into a no-op in the same way.
+> macOS job into a no-op in the same way. Both variables apply to `aulo-chat.yml` too.
 
 The workflows are generated from [ci/cue](../ci/cue/) and the shared `github.com/pyrlyn/ci`
 module. [pipeline.yml](../.github/workflows/pipeline.yml) checks that the YAML is up to date,
