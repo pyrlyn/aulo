@@ -22,8 +22,9 @@ plugins {
 // pins the checksum of every file it downloads. A lock entry is a strict constraint, so a changed
 // catalog version takes no effect until the locks are rewritten. After changing a dependency, on
 // macOS (where the iOS frameworks link), in one run, since relocking alone fails verification:
-// ./gradlew --write-locks --write-verification-metadata sha256 resolveAndLockAll build <tasks>
-// (the task list is in README.md)
+// ./gradlew -g "$(mktemp -d)" --write-locks --write-verification-metadata sha256 resolveAndLockAll \
+//   build <tasks>
+// (the task list, and why the Gradle user home is empty, are in README.md)
 allprojects {
     dependencyLocking {
         lockAllConfigurations()
