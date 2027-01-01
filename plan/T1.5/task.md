@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P0
+complexity: 3
+readiness: 0%
+agent:
+---
+
 # T1.5. Extract llm-catalog: model catalog and prices
 
 Stage: S1 · Area: shared · Depends on: T1.1 · Blocks: 2 task(s)

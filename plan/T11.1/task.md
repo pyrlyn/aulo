@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P0
+complexity: 2
+readiness: 0%
+agent:
+---
+
 # T11.1. Plugin manifest
 
 Stage: S11 · Area: plugins · Depends on: T2.5 · Blocks: 1 task(s)

@@ -48,5 +48,6 @@ The milestone names `scripts/sync-issues.py` creates.
 - S14. Bots, routines and memory
 - S15. Release and docs
 
-T16.1–T16.8 are audit findings from 2026-10-07, now open again so they can be re-checked
-on the Kotlin/Native implementation. T900 is the dependency-update task.
+T16.1–T16.8 are audit findings from 2026-10-07. They were re-checked against the Kotlin/Native
+code: T16.3, T16.5 and T16.6 are rewritten for it, and the others are closed. T900 is the
+dependency-update task.

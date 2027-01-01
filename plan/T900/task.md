@@ -1,4 +1,14 @@
+---
+status: todo
+priority: P1
+complexity: 2
+readiness: 0%
+agent:
+---
+
 # T900. Update vulnerable dependencies
+
+Stage: S15 · Area: release · Depends on: none · Blocks: 0 task(s)
 
 The creator authorized dependency updates across the audit. Update only vulnerable dependencies and the resolver-required graph without weakening existing guards or advisory policy.
 

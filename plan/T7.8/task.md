@@ -17,3 +17,4 @@ On-device system recognizer via the Apple Speech APIs; only offered when availab
 Done when:
 
 - capability probe test; manual check
+- test: once a final transcript is held, no older partial is delivered (T16.4)

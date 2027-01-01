@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P1
+complexity: 2
+readiness: 0%
+agent:
+---
+
 # T4.2. Credentials in the OS keychain
 
 Stage: S4 · Area: providers · Depends on: T4.1 · Blocks: 2 task(s)

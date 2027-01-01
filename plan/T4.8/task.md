@@ -8,7 +8,7 @@ agent: Claude Code / claude-opus-5-5
 
 # T4.8. Converse RPC and chat persistence
 
-Stage: S4 · Area: agent · Depends on: T4.6, T3.5 · Blocks: 11 task(s)
+Stage: S4 · Area: agent · Depends on: T4.6, T3.5 · Blocks: 12 task(s)
 
 SessionService.Converse drives aulo-agent; every turn, tool call and usage row is persisted; a chat resumes after a daemon restart.
 

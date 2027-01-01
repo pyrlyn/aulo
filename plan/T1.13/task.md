@@ -17,3 +17,4 @@ Merge cox-voice capture (default device, downmix, resample to 16 kHz) with runa-
 Done when:
 
 - The coding agent and runa build against it; duplicated rubato/whisper code removed
+- a source that reports a sample rate of zero or less is refused with an error, with a test (T16.2)

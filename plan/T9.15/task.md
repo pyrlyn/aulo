@@ -1,3 +1,11 @@
+---
+status: todo
+priority: P1
+complexity: 3
+readiness: 0%
+agent:
+---
+
 # T9.15. Screenshots with normalized coordinates
 
 Stage: S9 · Area: control · Depends on: T5.1 · Blocks: 4 task(s)
